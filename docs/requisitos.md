@@ -9,7 +9,7 @@ Entre paréntesis, el requisito del enunciado al que corresponde.
 3. Hay dos roles: **administrador** (puede hacerlo todo) y **usuario** (solo consulta y busca; no crea, modifica ni borra). (RF2)
 4. El administrador gestiona los usuarios desde la app: crear, listar, modificar (nombre, rol, estado y contraseña) y eliminar con confirmación. No hay registro público. (RF1, RF2)
 5. El primer administrador se crea con un script (`scripts/crear_admin.py`), porque sin él nadie podría entrar. (RF1)
-6. *Propuesta, por confirmar:* un administrador no puede borrarse ni desactivarse a sí mismo, para no quedarse sin administradores. (RF9)
+6. Un administrador no puede borrarse ni desactivarse a sí mismo, para no quedarse sin administradores. (RF9)
 
 ## B. Digimon
 7. Cada fila es una **especie**: Agumon existe una sola vez (nombre único). (RF3, RF7)

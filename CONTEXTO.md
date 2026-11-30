@@ -30,7 +30,9 @@ digimon_admin/
 ├── .venv/             # entorno virtual (no se sube)
 ├── BITACORA.md
 ├── docs/
-│   └── requisitos.md  # requisitos funcionales (fase 1)
+│   ├── modelo_alternativas.md  # alternativas A y B comparadas (fase 1.2)
+│   ├── modelo_datos.md         # modelo elegido (fase 1.2)
+│   └── requisitos.md           # requisitos funcionales (fase 1.1)
 ├── CONTEXTO.md
 ├── PROMPT_ARRANQUE.md
 ├── main.py            # Hola mundo de Flet (fase 0)
@@ -38,11 +40,21 @@ digimon_admin/
 ```
 
 ## 5. Modelo de datos
-Pendiente (se diseña en la fase 1).
+Alternativa A (una tabla por catálogo). Diagrama completo en docs/modelo_datos.md.
 
 | Tabla | Campos principales | Relaciones |
 |-------|--------------------|------------|
-| -     | -                  | -          |
+| usuario | id, username (UK), nombre, password_hash, rol (admin/usuario), activo | — |
+| nivel | id, nombre (UK) | 1:N con digimon |
+| tipo | id, nombre (UK) | 1:N con digimon |
+| familia | id, nombre (UK) | N:M con digimon (digimon_familia) |
+| movimiento | id, nombre (UK) | N:M con digimon (digimon_movimiento) |
+| digimon | id, nombre (UK), imagen_url, ataque, defensa, shiny, nivel_id (FK), tipo_id (FK) | N:1 nivel, N:1 tipo, N:M familia, N:M movimiento |
+| digimon_familia | digimon_id, familia_id (PK compuesta) | tabla intermedia |
+| digimon_movimiento | digimon_id, movimiento_id (PK compuesta) | tabla intermedia |
+| *(2.º proyecto)* ejemplar, equipo, equipo_ejemplar | ver docs/modelo_datos.md | usuario 1:N ejemplar, digimon 1:N ejemplar, equipo N:M ejemplar |
+
+Reglas: nombres únicos; nivel_id y tipo_id obligatorios; no se borra un catálogo en uso (RESTRICT); al borrar un digimon se borran sus filas en las tablas intermedias.
 
 ## 6. Decisiones tomadas
 - 2026-11-30 Flet 1.0 (1.0.5) en lugar de 0.86 - es la rama estable actual y el código de los materiales es compatible con la 1.0.
@@ -55,6 +67,8 @@ Pendiente (se diseña en la fase 1).
 - 2026-11-30 Catálogos: Nivel y Tipo (1:N), Familia y Movimiento (N:M) - un digimon puede tener varias familias y varios movimientos.
 - 2026-11-30 Movimientos como catálogo y no como texto - se pueden reutilizar, filtrar y usar en las peleas del segundo proyecto.
 - 2026-11-30 No se borra un catálogo en uso - evita borrar digimon en cascada por error.
+- 2026-11-30 Modelo de datos: alternativa A (una tabla por catálogo) frente a B (catálogo genérico) - la BD garantiza las reglas, cada catálogo puede tener campos propios y encaja con SQLAlchemy; B es el antipatrón «una tabla para todo».
+- 2026-11-30 Un administrador no puede borrarse ni desactivarse a sí mismo - para no quedarse sin administradores.
 - 2026-11-30 Listado de 10 por página, filtros por nivel/tipo/familia/shiny y orden por nombre/ataque/defensa.
 
 ## 7. Convenciones de código
@@ -65,13 +79,13 @@ Pendiente (se diseña en la fase 1).
 - Sin anotaciones de tipo (`: str`, `-> None`), excepto `Mapped[...]` en los modelos
 
 ## 8. Estado actual
-- Hecho: requisitos funcionales (docs/requisitos.md). Fase 0: carpeta del proyecto, entorno .venv (Python 3.14.10), .gitignore, requirements.txt, main.py (Hola mundo), archivos de contexto, repo en GitHub
+- Hecho: requisitos (docs/requisitos.md) y modelo de datos (docs/modelo_datos.md). Fase 0: carpeta del proyecto, entorno .venv (Python 3.14.10), .gitignore, requirements.txt, main.py (Hola mundo), archivos de contexto, repo en GitHub
 - Funciona: Hola mundo con flet run; repositorio subido a GitHub
 - Errores abiertos: ninguno
 
 ## 9. Siguiente tarea
-- Fase 1 · 1.2: elegir entre 2 alternativas de modelo de datos (Mermaid) y rellenar la sección 5.
-- Después, 1.3: estructura de carpetas.
+- Fase 1 · 1.3: estructura de carpetas y archivos (sección 4) y cierre de la fase 1.
+- Después: Fase 2 - ORM y SQLite por consola.
 
 ## 10. Código de referencia
 (Pega solo los archivos necesarios para la tarea, completos)
