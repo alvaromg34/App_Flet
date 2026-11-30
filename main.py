@@ -13,12 +13,12 @@ def main(page):
     Parámetros:
         page: la página (ventana) que Flet crea al arrancar la app.
     """
-    page.title = "Panel de administración de Digimon"
+    page.title = "Panel de administración de Digimon de Bruno y Álvaro"
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 
     page.add(
-        ft.Text("Hola mundo", size=32, weight=ft.FontWeight.BOLD),
+        ft.Text("Hola mundo", size=32, weight=ft.FontWeight.BOLD, color=ft.Colors.RED),
         ft.Text("Panel de administración de Digimon · Fase 0", color=ft.Colors.BLUE_GREY),
     )
 

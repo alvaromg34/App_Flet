@@ -25,7 +25,9 @@
 ## 4. Estructura de carpetas
 ```
 digimon_admin/
+├── .flet/             # la crea flet run (se ignora sola)
 ├── .gitignore
+├── .venv/             # entorno virtual (no se sube)
 ├── BITACORA.md
 ├── CONTEXTO.md
 ├── PROMPT_ARRANQUE.md
@@ -56,8 +58,8 @@ Pendiente (se diseña en la fase 1).
 - Sin anotaciones de tipo (`: str`, `-> None`), excepto `Mapped[...]` en los modelos
 
 ## 8. Estado actual
-- Hecho: carpeta del proyecto, .gitignore, requirements.txt, main.py (Hola mundo), archivos de contexto
-- Funciona: [pendiente de comprobar con flet run]
+- Hecho: carpeta del proyecto, entorno .venv (Python 3.14.10), .gitignore, requirements.txt, main.py (Hola mundo), archivos de contexto, repo en GitHub
+- Funciona: Hola mundo con flet run; repositorio subido a GitHub
 - Errores abiertos: ninguno
 
 ## 9. Siguiente tarea
