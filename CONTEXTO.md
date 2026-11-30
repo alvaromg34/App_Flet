@@ -23,21 +23,53 @@
 - Si no estás seguro de que algo exista en mi versión, dímelo. No lo inventes.
 
 ## 4. Estructura de carpetas
+
+### Actual
 ```
 digimon_admin/
 ├── .flet/             # la crea flet run (se ignora sola)
 ├── .gitignore
 ├── .venv/             # entorno virtual (no se sube)
 ├── BITACORA.md
+├── CONTEXTO.md
+├── PROMPT_ARRANQUE.md
 ├── docs/
 │   ├── modelo_alternativas.md  # alternativas A y B comparadas (fase 1.2)
 │   ├── modelo_datos.md         # modelo elegido (fase 1.2)
 │   └── requisitos.md           # requisitos funcionales (fase 1.1)
-├── CONTEXTO.md
-├── PROMPT_ARRANQUE.md
 ├── main.py            # Hola mundo de Flet (fase 0)
 └── requirements.txt   # versiones fijadas
 ```
+
+### Objetivo (aprobada en la fase 1.3; las carpetas se crean cuando hacen falta)
+```
+digimon_admin/
+├── main.py                  # arranque: ft.run, ventana y navegación
+├── config.py                # lee el .env (DATABASE_URL...)
+├── .env / .env.example      # credenciales (no se sube) / plantilla (sí se sube)
+├── .gitignore · requirements.txt · README.md
+├── CONTEXTO.md · BITACORA.md · PROMPT_ARRANQUE.md
+├── docs/
+├── app/
+│   ├── database.py          # engine, sesiones y Base (DeclarativeBase)
+│   ├── models.py            # todos los modelos y tablas intermedias en un archivo
+│   ├── repositories/        # las ÚNICAS que hacen consultas
+│   │   ├── usuario_repo.py
+│   │   ├── digimon_repo.py      # CRUD + búsqueda, filtros, orden y paginación
+│   │   └── catalogo_repo.py     # un solo repositorio para nivel, tipo, familia y movimiento
+│   ├── services/            # lógica de negocio
+│   │   ├── auth_service.py      # login, hash, permisos
+│   │   ├── seed_service.py      # inicializar datos (RF6)
+│   │   └── api_service.py       # importar API + datos aleatorios (RF7, RF8)
+│   ├── views/               # una clase por pantalla (no importan SQLAlchemy)
+│   │   ├── login_view.py · digimon_view.py · digimon_form.py
+│   │   └── catalogos_view.py · usuarios_view.py
+│   └── components/          # dialogo_confirmar.py · barra_navegacion.py · paginador.py
+├── scripts/crear_admin.py   # primer administrador por consola
+├── data/                    # JSON de muestra de la API
+└── tests/                   # pruebas de la capa de datos (SQLite en memoria)
+```
+Flujo: vista → repositorio / servicio → models + sesión → base de datos.
 
 ## 5. Modelo de datos
 Alternativa A (una tabla por catálogo). Diagrama completo en docs/modelo_datos.md.
@@ -68,6 +100,9 @@ Reglas: nombres únicos; nivel_id y tipo_id obligatorios; no se borra un catálo
 - 2026-11-30 Movimientos como catálogo y no como texto - se pueden reutilizar, filtrar y usar en las peleas del segundo proyecto.
 - 2026-11-30 No se borra un catálogo en uso - evita borrar digimon en cascada por error.
 - 2026-11-30 Modelo de datos: alternativa A (una tabla por catálogo) frente a B (catálogo genérico) - la BD garantiza las reglas, cada catálogo puede tener campos propios y encaja con SQLAlchemy; B es el antipatrón «una tabla para todo».
+- 2026-11-30 Estructura por capas (views → repositories/services → models) - cambiar de SQLite a MariaDB solo toca el .env.
+- 2026-11-30 Un solo catalogo_repo.py para los 4 catálogos - son tablas idénticas (id, nombre); evita duplicar código.
+- 2026-11-30 models.py en un solo archivo - son pocas clases y se ven las relaciones de un vistazo.
 - 2026-11-30 Un administrador no puede borrarse ni desactivarse a sí mismo - para no quedarse sin administradores.
 - 2026-11-30 Listado de 10 por página, filtros por nivel/tipo/familia/shiny y orden por nombre/ataque/defensa.
 
@@ -79,13 +114,12 @@ Reglas: nombres únicos; nivel_id y tipo_id obligatorios; no se borra un catálo
 - Sin anotaciones de tipo (`: str`, `-> None`), excepto `Mapped[...]` en los modelos
 
 ## 8. Estado actual
-- Hecho: requisitos (docs/requisitos.md) y modelo de datos (docs/modelo_datos.md). Fase 0: carpeta del proyecto, entorno .venv (Python 3.14.10), .gitignore, requirements.txt, main.py (Hola mundo), archivos de contexto, repo en GitHub
+- Hecho: fase 1 (requisitos en docs/requisitos.md, modelo en docs/modelo_datos.md, estructura aprobada en la sección 4). Fase 0: carpeta del proyecto, entorno .venv (Python 3.14.10), .gitignore, requirements.txt, main.py (Hola mundo), archivos de contexto, repo en GitHub
 - Funciona: Hola mundo con flet run; repositorio subido a GitHub
 - Errores abiertos: ninguno
 
 ## 9. Siguiente tarea
-- Fase 1 · 1.3: estructura de carpetas y archivos (sección 4) y cierre de la fase 1.
-- Después: Fase 2 - ORM y SQLite por consola.
+- Fase 2 - ORM y SQLite por consola: config.py + .env, app/database.py, app/models.py (alternativa A) y un script que crea la BD y hace consultas de prueba.
 
 ## 10. Código de referencia
 (Pega solo los archivos necesarios para la tarea, completos)

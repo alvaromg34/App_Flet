@@ -115,3 +115,11 @@ erDiagram
 - Cada catálogo puede tener campos propios más adelante (p. ej. `potencia` en movimiento para las peleas).
 - Filtros sencillos y relaciones naturales en SQLAlchemy: `digimon.nivel` es un objeto y `digimon.familias` una lista.
 - La alternativa B (catálogo genérico) ahorra tablas pero deja esas reglas en manos del código y es un antipatrón conocido.
+
+## Explicado con nuestras palabras
+
+Para el modelo de datos teníamos dos opciones. Escogimos la A porque preferimos tener más tablas y que todo quede claro, antes que juntar todos los catálogos en una sola tabla y tener que comprobar algunas reglas desde el código. Con la A, las reglas las verifica la propia base de datos: un digimon solo puede tener un nivel y un tipo, y no se puede borrar un catálogo que esté en uso, hemos pensado que eso queda muy claro y es preferible.
+
+El nivel y el tipo van como una columna (nivel_id, tipo_id) dentro de digimon, porque cada digimon solo tiene uno. Las familias y los movimientos necesitan una tabla intermedia (digimon_familia, digimon_movimiento), porque un digimon puede tener varios y una columna solo puede guardar un valor. Cada fila de la tabla intermedia une un digimon con una familia.
+
+Además, hemos elegido un modelo que permite que cada catálogo tenga campos propios más adelante, con filtros sencillos y relaciones naturales en SQLAlchemy. Descartamos la alternativa B porque, aunque ahorraba tablas de catálogo, nos obligaba a verificar esas reglas de otra manera.
