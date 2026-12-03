@@ -1,5 +1,7 @@
 # Fase 1 · 1.2 · Alternativas de modelo de datos
 
+> Comparación hecha el 2026-11-30, cuando el proyecto era de **Digimon**. El 2026-12-03 el proyecto pasó a Pokémon: la decisión (alternativa A, una tabla por catálogo) se mantiene; el modelo actual está en `modelo_datos.md`.
+
 Dos formas de guardar los catálogos (nivel, tipo, familia y movimiento). Las dos comparten las tablas `usuario` y `digimon`.
 Al final, la parte común preparada para el segundo proyecto (ejemplares y equipos).
 

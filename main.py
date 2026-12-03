@@ -1,4 +1,4 @@
-"""Punto de entrada del Panel de administración de Digimon.
+"""Punto de entrada del Panel de administración de Pokémon.
 
 Fase 0: solo comprueba que Flet 1.0 está bien instalado mostrando un
 "Hola mundo" en una ventana de escritorio.
@@ -13,13 +13,13 @@ def main(page):
     Parámetros:
         page: la página (ventana) que Flet crea al arrancar la app.
     """
-    page.title = "Panel de administración de Digimon de Bruno y Álvaro"
+    page.title = "Panel de administración de Pokémon de Bruno y Álvaro"
     page.vertical_alignment = ft.MainAxisAlignment.CENTER
     page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
 
     page.add(
         ft.Text("Hola mundo", size=32, weight=ft.FontWeight.BOLD, color=ft.Colors.RED),
-        ft.Text("Panel de administración de Digimon · Fase 0", color=ft.Colors.BLUE_GREY),
+        ft.Text("Panel de administración de Pokémon", color=ft.Colors.BLUE_GREY),
     )
 
 
