@@ -31,22 +31,38 @@ from app.models import Generacion, Movimiento, Pokemon, Tipo, Usuario, pokemon_t
 
 
 def a_mano(sql):
-    """Imprime el SQL que escribiríamos a mano para la operación siguiente."""
+    """Imprime el SQL que escribiríamos a mano para la operación siguiente.
+
+    Parámetros:
+        sql: sentencia SQL escrita a mano, para compararla con la del echo.
+    """
     print("\n>>> SQL a mano:", sql)
 
 
 def titulo(texto):
-    """Imprime un separador para distinguir cada parte entre el SQL del echo."""
+    """Imprime un separador para distinguir cada parte entre el SQL del echo.
+
+    Parámetros:
+        texto: título de la sección.
+    """
     print("\n" + "=" * 70)
     print(texto)
     print("=" * 70)
 
 
 def buscar_por_nombre(session, modelo, nombre):
-    """Devuelve el objeto de `modelo` con ese nombre (o None si no existe).
+    """Busca un objeto por su nombre.
 
     No usamos session.get(modelo, id) porque el ORM decide el orden de los
     INSERT según las dependencias, así que no conviene suponer los id.
+
+    Parámetros:
+        session: sesión abierta con la que se hace la consulta.
+        modelo: clase del modelo (Pokemon, Tipo, Generacion...).
+        nombre: valor exacto de la columna nombre.
+
+    Devuelve:
+        El objeto encontrado, o None si no existe.
     """
     return session.scalars(select(modelo).where(modelo.nombre == nombre)).first()
 

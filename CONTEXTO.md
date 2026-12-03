@@ -44,6 +44,7 @@ digimon_admin/
 │   ├── comprobar_conexion.py  # conexión y FK activas
 │   └── probar_orm.py          # pruebas del ORM sobre prueba_orm.db
 ├── docs/
+│   ├── fase2_sql_generado.md   # SQL a mano frente al generado (entregable fase 2)
 │   ├── modelo_alternativas.md  # alternativas A y B comparadas (fase 1.2)
 │   ├── modelo_datos.md         # E/R, relacional y diagramas (Pokémon)
 │   └── requisitos.md           # requisitos funcionales (fase 1.1)

@@ -53,6 +53,7 @@ class Usuario(Base):
     activo: Mapped[bool] = mapped_column(default=True)
 
     def __repr__(self):
+        """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
         return f"<Usuario {self.username} ({self.rol})>"
 
 
@@ -73,6 +74,7 @@ class Generacion(Base):
     pokemons: Mapped[list["Pokemon"]] = relationship(back_populates="generacion", passive_deletes="all")
 
     def __repr__(self):
+        """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
         return f"<Generacion {self.nombre}>"
 
 
@@ -89,6 +91,7 @@ class Tipo(Base):
     )
 
     def __repr__(self):
+        """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
         return f"<Tipo {self.nombre}>"
 
 
@@ -105,6 +108,7 @@ class Movimiento(Base):
     )
 
     def __repr__(self):
+        """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
         return f"<Movimiento {self.nombre}>"
 
 
@@ -147,4 +151,5 @@ class Pokemon(Base):
     evoluciones: Mapped[list["Pokemon"]] = relationship(back_populates="evoluciona_de")
 
     def __repr__(self):
+        """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
         return f"<Pokemon {self.nombre}>"
