@@ -20,7 +20,7 @@ Entre paréntesis, el requisito del enunciado al que corresponde.
 
 ## C. Catálogos
 11. Catálogos: **Generación**, **Tipo** y **Movimiento**, gestionados desde la app por el administrador (crear, listar, modificar y borrar). (RF4)
-12. Relaciones: un Pokémon tiene **una** generación (1:N); **1 o 2** tipos (N:M, el máximo de 2 lo valida la app) y **varios** movimientos (N:M). (RF4)
+12. Relaciones: un Pokémon tiene **una** generación (1:N); **1 o 2** tipos (N:M, el máximo de 2 lo valida la app) y **al menos un** movimiento (N:M, lo valida la app). (RF4)
 13. No se puede borrar un elemento de catálogo que esté en uso; se avisa con un mensaje (p. ej. «No se puede borrar: hay 12 Pokémon de tipo Fuego»). (RF4, RF9)
 
 ## D. Listado, búsqueda y filtros
@@ -36,7 +36,7 @@ Entre paréntesis, el requisito del enunciado al que corresponde.
 21. Qué datos se toman de la API y cuáles se generan al azar (p. ej. ataque, defensa, shiny y de 2 a 4 movimientos) se decide en la fase 10. Las reglas de generación se pueden repetir en las pruebas (semilla). (RF8)
 
 ## F. Validación
-22. Los formularios validan los datos (campos obligatorios, nombre único, 1 o 2 tipos, ataque y defensa numéricos dentro de un rango que se fijará en la fase 8, nivel de evolución entre 1 y 100) y muestran los errores de forma clara. (RF9)
+22. Los formularios validan los datos (campos obligatorios, nombre único, 1 o 2 tipos, al menos 1 movimiento, ataque y defensa numéricos dentro de un rango que se fijará en la fase 8, nivel de evolución entre 1 y 100) y muestran los errores de forma clara. (RF9)
 
 ## G. Pensado para el futuro (no se implementa ahora)
 23. En el segundo proyecto, cada usuario tendrá sus **propios ejemplares** de una especie (por ejemplo, Bruno y Álvaro con su propio Pikachu), cada uno con su **nivel actual**, sus estadísticas y su shiny. Cuando un ejemplar alcance el nivel de evolución de su especie, evolucionará a la especie siguiente. Los equipos se formarán con ejemplares: en un equipo no puede repetirse una especie, pero dos equipos distintos sí pueden tenerla. El modelo de datos debe permitirlo sin rehacerse (patrón especie + ejemplar).

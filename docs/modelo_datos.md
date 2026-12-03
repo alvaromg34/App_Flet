@@ -49,7 +49,7 @@ erDiagram
 |---|---|---|---|
 | Introduce | GENERACION – POKEMON | 1:N | Un Pokémon es de (1,1) generación; una generación tiene (0,N) Pokémon |
 | Es de | POKEMON – TIPO | N:M | Un Pokémon tiene (1,2) tipos; un tipo tiene (0,N) Pokémon |
-| Conoce | POKEMON – MOVIMIENTO | N:M | Un Pokémon tiene (0,N) movimientos; un movimiento lo tienen (0,N) Pokémon |
+| Conoce | POKEMON – MOVIMIENTO | N:M | Un Pokémon tiene (1,N) movimientos; un movimiento lo tienen (0,N) Pokémon |
 | Evoluciona en | POKEMON – POKEMON (reflexiva) | 1:N | Un Pokémon evoluciona de (0,1) Pokémon; puede evolucionar en (0,N) Pokémon. Atributo de la relación: **nivel de evolución** |
 
 USUARIO no se relaciona con ninguna entidad en este proyecto (en el segundo proyecto se relacionará con EJEMPLAR y EQUIPO).
@@ -60,7 +60,7 @@ USUARIO no se relaciona con ninguna entidad en este proyecto (en el segundo proy
 - **Relación 1:N → clave foránea en el lado N.** Por eso `generacion_id` va dentro de `pokemon`.
 - **Relación reflexiva 1:N → clave foránea a la misma tabla.** Por eso `pokemon` tiene `evoluciona_de_id`, y el atributo de la relación (`nivel_evolucion`) viaja con ella.
 - **Relación N:M → tabla nueva** cuya clave primaria está formada por las claves foráneas de las dos entidades. Por eso aparecen `pokemon_tipo` y `pokemon_movimiento`.
-- El máximo de 2 tipos no se puede expresar con claves: lo valida la aplicación.
+- El máximo de 2 tipos y el mínimo de 1 movimiento no se pueden expresar con claves: los valida la aplicación.
 
 ## 3. Modelo relacional (notación textual)
 
@@ -151,9 +151,9 @@ erDiagram
 
 - `usuario.username`, `pokemon.nombre` y el `nombre` de cada catálogo son **únicos**.
 - `pokemon.generacion_id` es **obligatorio** (NOT NULL).
-- Borrar una generación, un tipo o un movimiento en uso **no se permite** (`ON DELETE RESTRICT`). La app avisa con un mensaje.
+- Borrar una generación, un tipo o un movimiento en uso **no se permite** (`ON DELETE RESTRICT`). La app avisa con un mensaje. Para que decida siempre la base de datos, en el ORM `Generacion.pokemons` usa `passive_deletes="all"` y `Tipo.pokemons` / `Movimiento.pokemons` son `viewonly=True` (de solo lectura).
 - Borrar un Pokémon borra también sus filas en `pokemon_tipo` y `pokemon_movimiento` (CASCADE), y sus evoluciones quedan sin preevolución (SET NULL).
-- Lo que valida la aplicación (no se puede con claves): 1 o 2 tipos por Pokémon, rangos de ataque y defensa, nivel de evolución entre 1 y 100.
+- Lo que valida la aplicación (no se puede con claves): 1 o 2 tipos por Pokémon, al menos 1 movimiento, rangos de ataque y defensa, nivel de evolución entre 1 y 100.
 - Se revisará en la fase 10 (casos límite de la API) si `imagen_url` puede quedar vacía.
 
 ## Preparado para el segundo proyecto (no se implementa ahora)

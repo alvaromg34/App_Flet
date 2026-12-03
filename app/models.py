@@ -59,8 +59,16 @@ class Usuario(Base):
 
 # ---------------------------------------------------------------------------
 # Catálogos
-# passive_deletes="all" / True: el ORM no toca las filas relacionadas al borrar
-# un catálogo y deja que decida la base de datos (ON DELETE RESTRICT).
+# Al borrar un catálogo en uso tiene que decidir la base de datos (ON DELETE
+# RESTRICT), no el ORM:
+# - Generación (1:N): passive_deletes="all" → el ORM no pone generacion_id a
+#   NULL en sus Pokémon aunque los tenga cargados.
+# - Tipo y Movimiento (N:M): viewonly=True → la lista "pokemons" es de solo
+#   lectura y el ORM nunca borra filas de la tabla intermedia desde este lado.
+#   Con passive_deletes, si la lista estaba cargada, el ORM borraba antes esas
+#   filas y el catálogo se eliminaba (comprobado el 2026-12-03).
+# Los tipos y movimientos de un Pokémon se asignan desde Pokemon.tipos y
+# Pokemon.movimientos, que sí se pueden modificar.
 # ---------------------------------------------------------------------------
 
 class Generacion(Base):
@@ -86,9 +94,8 @@ class Tipo(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(String(50), unique=True)
 
-    pokemons: Mapped[list["Pokemon"]] = relationship(
-        secondary=pokemon_tipo, back_populates="tipos", passive_deletes=True
-    )
+    # Solo lectura: ver el comentario de la sección de catálogos
+    pokemons: Mapped[list["Pokemon"]] = relationship(secondary=pokemon_tipo, viewonly=True)
 
     def __repr__(self):
         """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
@@ -96,16 +103,15 @@ class Tipo(Base):
 
 
 class Movimiento(Base):
-    """Movimiento (Ascuas, Impactrueno...). Relación N:M con pokemon."""
+    """Movimiento (Ascuas, Impactrueno...). Relación N:M con pokemon: un Pokémon tiene al menos 1."""
 
     __tablename__ = "movimiento"
 
     id: Mapped[int] = mapped_column(primary_key=True)
     nombre: Mapped[str] = mapped_column(String(50), unique=True)
 
-    pokemons: Mapped[list["Pokemon"]] = relationship(
-        secondary=pokemon_movimiento, back_populates="movimientos", passive_deletes=True
-    )
+    # Solo lectura: ver el comentario de la sección de catálogos
+    pokemons: Mapped[list["Pokemon"]] = relationship(secondary=pokemon_movimiento, viewonly=True)
 
     def __repr__(self):
         """Devuelve un texto corto para identificar el objeto al imprimirlo (útil al depurar)."""
@@ -142,10 +148,10 @@ class Pokemon(Base):
 
     # Relaciones para navegar entre objetos (no son columnas)
     generacion: Mapped["Generacion"] = relationship(back_populates="pokemons")
-    tipos: Mapped[list["Tipo"]] = relationship(secondary=pokemon_tipo, back_populates="pokemons")
+    tipos: Mapped[list["Tipo"]] = relationship(secondary=pokemon_tipo)  # 1 o 2 (lo valida la app)
     movimientos: Mapped[list["Movimiento"]] = relationship(
-        secondary=pokemon_movimiento, back_populates="pokemons"
-    )
+        secondary=pokemon_movimiento
+    )  # al menos 1 (lo valida la app)
     # remote_side indica que, en esta relación, "el otro lado" es el id de la preevolución
     evoluciona_de: Mapped["Pokemon | None"] = relationship(back_populates="evoluciones", remote_side=[id])
     evoluciones: Mapped[list["Pokemon"]] = relationship(back_populates="evoluciona_de")

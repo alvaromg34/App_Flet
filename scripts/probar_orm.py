@@ -3,7 +3,8 @@
 Crea las tablas en una base de datos de PRUEBA (prueba_orm.db, no pokemon.db),
 inserta registros de cada tabla, comprueba las relaciones en los dos sentidos,
 hace consultas, actualiza, borra y repite los experimentos de las trampas
-habituales (RESTRICT, commit olvidado y DetachedInstanceError).
+habituales (RESTRICT con la lista sin cargar y cargada, commit olvidado,
+DetachedInstanceError y SET NULL al borrar una preevolución).
 
 Antes de cada operación se imprime el SQL que escribiríamos a mano, para
 compararlo con el que genera SQLAlchemy (echo=True).
@@ -226,7 +227,7 @@ def borrar():
 
 
 def experimentos():
-    """Las tres trampas del cuaderno, provocadas a propósito."""
+    """Las trampas del cuaderno y las reglas de borrado, provocadas a propósito."""
     titulo("7. EXPERIMENTOS")
 
     print("\n--- a) Borrar un tipo en uso (ON DELETE RESTRICT)")
@@ -238,6 +239,18 @@ def experimentos():
         except IntegrityError as error:
             session.rollback()               # deshace la transacción fallida
             print("No se puede borrar Fuego:", error.orig)
+
+    print("\n--- a2) Borrar un tipo en uso con su lista de Pokémon YA CARGADA")
+    with SessionLocal() as session:
+        fuego = buscar_por_nombre(session, Tipo, "Fuego")
+        print("Pokémon de tipo Fuego cargados:", [p.nombre for p in fuego.pokemons])
+        session.delete(fuego)
+        try:
+            session.commit()
+            print("Se ha borrado (¡no debería!)")
+        except IntegrityError as error:
+            session.rollback()
+            print("No se puede borrar Fuego:", error.orig, "(gracias a viewonly=True en Tipo.pokemons)")
 
     print("\n--- b) Olvidar el commit")
     with SessionLocal() as session:
@@ -257,6 +270,13 @@ def experimentos():
     except DetachedInstanceError as error:
         print("Error:", error)
         print("Solución: usar la relación ANTES de que se cierre la sesión.")
+
+    print("\n--- d) Borrar una preevolución (ON DELETE SET NULL)")
+    with SessionLocal() as session:
+        session.delete(buscar_por_nombre(session, Pokemon, "Charmander"))
+        session.commit()
+        charmeleon = buscar_por_nombre(session, Pokemon, "Charmeleon")
+        print("Charmeleon sigue existiendo:", charmeleon, "· evoluciona de:", charmeleon.evoluciona_de)
 
 
 def main():

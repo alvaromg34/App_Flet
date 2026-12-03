@@ -57,6 +57,8 @@ Cada relación se carga cuando se usa (carga perezosa): por eso aparece un SELEC
 | Experimento | Qué se ve en el echo | Conclusión |
 |---|---|---|
 | Borrar el tipo Fuego (en uso) | `DELETE FROM tipo WHERE tipo.id = ?` → `ROLLBACK` → «FOREIGN KEY constraint failed» | ON DELETE RESTRICT funciona porque el PRAGMA foreign_keys=ON está activo |
+| Borrar Fuego con su lista de Pokémon **ya cargada** (añadido el 2026-12-03) | Antes de la corrección: el ORM lanzaba `DELETE FROM pokemon_tipo ...` y después `DELETE FROM tipo ...` → **se borraba**. Después: `DELETE FROM tipo ...` → `ROLLBACK` → «FOREIGN KEY constraint failed» | Con la lista cargada, el ORM se saltaba el RESTRICT; se corrige con `viewonly=True` en `Tipo.pokemons` y `Movimiento.pokemons` |
 | Olvidar el commit | `INSERT ... 'Bulbasaur'` → `SELECT` lo encuentra → `ROLLBACK`; en una sesión nueva no existe | El flush envía el SQL dentro de la transacción; solo el commit lo hace definitivo |
 | Relación con la sesión cerrada | No hay SELECT: error `DetachedInstanceError` (lazy load of attribute 'tipos' cannot proceed) | Las relaciones perezosas se usan mientras la sesión está abierta |
+| Borrar una preevolución (Charmander) | `UPDATE pokemon SET evoluciona_de_id=? ...` y `DELETE FROM pokemon ...` | Charmeleon sigue existiendo y queda sin preevolución (SET NULL) |
 | `ROLLBACK` al final de cada lectura | `BEGIN (implicit)` ... `ROLLBACK` | Al salir del `with` sin commit se cierra la transacción; en una lectura no deshace nada |

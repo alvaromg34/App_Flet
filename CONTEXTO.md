@@ -6,7 +6,7 @@
 - Objetivo: CRUD de Pokémon con búsqueda y login, con base de datos y ORM
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
-- Fase actual: Fase 3 - esqueleto de interfaz en curso, con errores comunicados por el usuario pendientes de diagnóstico y corrección
+- Fase actual: Fase 3 - Esqueleto de la interfaz (código hecho y revisado; falta la parte personal de Álvaro y el cierre)
 - Última actualización: 2026-12-03
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
@@ -34,7 +34,6 @@ App_Flet/
 ├── .env.example       # plantilla del .env
 ├── BITACORA.md
 ├── CONTEXTO.md
-├── PLAN.md            # alcance, comprobaciones y pendientes de fase 3
 ├── PROMPT_ARRANQUE.md
 ├── app/
 │   ├── __init__.py
@@ -111,6 +110,8 @@ Alternativa A (una tabla por catálogo), versión Pokémon. E/R, relacional y di
 Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en uso (RESTRICT); al borrar un Pokémon se borran sus filas en las tablas intermedias (CASCADE) y sus evoluciones quedan sin preevolución (SET NULL). La app valida: 1 o 2 tipos, rangos de ataque/defensa y nivel de evolución 1-100.
 
 ## 6. Decisiones tomadas
+- 2026-12-03 Un Pokémon tiene al menos 1 movimiento (E/R (1,N); lo valida la app) - sin movimientos no podría combatir en el segundo proyecto, y al importar siempre se asignan de 2 a 4.
+- 2026-12-03 Se elimina PLAN.md - no estaba en la estructura aprobada y repetía CONTEXTO; los pendientes útiles pasan a las secciones 8 y 9.
 - 2026-12-03 Fase 3 contrastada con el ZIP flet_ia_alumnos: NavigationRail, Container.content y una clase por sección en su archivo. Se mantienen Pokémon, Catálogos y Usuarios; el login se implementará en fase 7.
 - 2026-12-03 main.py solo configura la ventana y añade AplicacionPrincipal; app/principal.py coordina las vistas. Componentes con @ft.control e init(), verificados en Flet 1.0.5. No se usa un sistema de rutas.
 - 2026-12-03 Entorno .venv propio en Windows para respetar las versiones fijadas; las vistas de fase 3 no importan la capa de datos.
@@ -138,7 +139,8 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - 2026-12-03 API: PokéAPI en lugar de la Digimon API; qué datos se toman y cuáles se generan se decide en la fase 10.
 - 2026-12-03 config.py dentro de app/ (from app import config) - en el .venv hay un paquete externo llamado «config» que tapaba al nuestro; además se carga el .env con ruta explícita.
 - 2026-12-03 Los scripts se ejecutan desde la raíz con python -m scripts.nombre - así Python encuentra el paquete app (y la ruta relativa de pokemon.db apunta a la raíz).
-- 2026-12-03 passive_deletes en las relaciones de los catálogos - comprobado previamente IntegrityError al borrar un tipo con su colección sin cargar. Pendiente comprobar también tipos y movimientos con la colección cargada, porque el ORM puede eliminar sus asociaciones antes del borrado.
+- ~~2026-12-03 passive_deletes en las relaciones de los catálogos (N:M)~~ (sustituida: con la lista cargada el ORM borraba las filas intermedias y se saltaba el RESTRICT)
+- 2026-12-03 Tipo.pokemons y Movimiento.pokemons con viewonly=True; Generacion.pokemons con passive_deletes="all" - así siempre decide la BD (RESTRICT), con la lista cargada o sin cargar. Detectado por la revisión de la fase 3 y comprobado (experimento a2 de probar_orm.py).
 - 2026-12-03 probar_orm.py usa su propia BD (prueba_orm.db), que borra y recrea en cada ejecución - así las pruebas no tocan pokemon.db.
 - ~~2026-12-03 Base de datos SQLite en digimon.db (raíz del proyecto) - ya está ignorado por *.db en el .gitignore.~~ (sustituida el 2026-12-03)
 - 2026-12-03 usuario.rol como texto ("admin" / "usuario"), no Enum - más sencillo, igual en SQLite y MariaDB; se valida en el servicio de login.
@@ -154,18 +156,14 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Sin anotaciones de tipo (`: str`, `-> None`), excepto `Mapped[...]` en los modelos
 
 ## 8. Estado actual
-- Hecho: fase 0, fase 1 (requisitos, modelo, estructura) y fase 2 pasos 1-5: app/config.py, app/database.py, app/models.py (versión Pokémon), scripts/comprobar_conexion.py y scripts/probar_orm.py.
-- Evidencia guardada de fase 2: creación de tablas; inserción con relaciones N:M y autorrelación; relaciones en los dos sentidos; consultas, UPDATE y DELETE; rechazo del borrado del tipo Fuego con colección sin cargar. Las pruebas no se han vuelto a ejecutar en este equipo.
-- Fase 3 implementada: ventana con cabecera, NavigationRail y vistas vacías Pokémon, Catálogos y Usuarios. El evento on_change reemplaza Container.content y llama a update(). Sin consultas a la base de datos.
-- Comprobado en Windows: versiones de .venv, sintaxis y construcción de todos los componentes. La ventana se detectó abierta, pero se cerró antes de completar la inspección; el navegador integrado tampoco estuvo disponible. La navegación visual, el redimensionado y el cierre controlado siguen pendientes.
-- Pendientes de fase 2: verificar borrados con relaciones cargadas y borrado de una preevolución; resolver la discrepancia entre cero y al menos un movimiento. Detalle en PLAN.md. No bloquean el esqueleto vacío.
+- Hecho: fases 0, 1 y 2 cerradas (commits 0736f92 y 48c8ea1). Fase 3: main.py mínimo, app/principal.py (AplicacionPrincipal), BarraNavegacion (NavigationRail) y tres vistas vacías (Pokémon, Catálogos, Usuarios), cada una en su archivo y clase.
+- Funciona (comprobado ejecutando, sin ventana): construcción de todos los componentes; sección inicial Pokémon; navegación 1-2-0-2 sin duplicar controles; propiedades e iconos existentes en Flet 1.0.5. Flet 1.0.5 tiene actualización automática al terminar cada evento (comprobado en el paquete).
+- Fase 2 revisada: borrar un tipo o movimiento en uso con su lista cargada se saltaba el RESTRICT → corregido con viewonly=True; borrar una preevolución deja sus evoluciones con evoluciona_de = NULL (comprobado).
+- Errores abiertos: ninguno conocido. El commit a2d4a37 hablaba de «errores pendientes» sin detallarlos; falta la prueba con ventana en Windows.
 
 ## 9. Siguiente tarea
-- Ejecutar en Windows desde la raíz: `.\.venv\Scripts\python.exe main.py`. Comprobar navegación repetida, redimensionado y cierre sin errores.
-- El alumno realiza y documenta un cambio manual y responde las preguntas del cuaderno sobre on_change, content y update(). Flet 1.0 tiene actualización automática por defecto; update() envía el cambio explícitamente.
-- Se guarda un commit de avance por petición del usuario, aunque todavía hay errores sin detallar ni diagnosticar. Retomar su corrección antes de validar y cerrar la fase 3.
-- Aclarar también el cierre personal de fase 2; ya existen sus commits, no hay que rehacer el historial.
-- Después: fase 4, CRUD de Pokémon, resolviendo los pendientes de datos que afecten a esa funcionalidad.
+- Cerrar la fase 3 (parte de Álvaro): ejecutar la app con ventana (navegar varias veces, redimensionar y cerrar) e indicar si hay algún error real; escribir en la bitácora su prompt 3.1 rellenado; hacer y anotar un cambio a mano; responder sin mirar las dos preguntas del cuaderno (evento y propiedad que cambian la sección; para qué sirve update() teniendo en cuenta la actualización automática de Flet 1.0); reescribir en primera persona sus filas de la bitácora.
+- Después: Fase 4 - CRUD de Pokémon (pokemon_repo.py, listado y formulario con validaciones: 1-2 tipos, al menos 1 movimiento).
 
 ## 10. Código de referencia
 (Pega solo los archivos necesarios para la tarea, completos)
