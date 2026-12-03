@@ -1,27 +1,21 @@
-"""Punto de entrada del Panel de administración de Pokémon.
-
-Fase 0: solo comprueba que Flet 1.0 está bien instalado mostrando un
-"Hola mundo" en una ventana de escritorio.
-"""
+"""Arranque del panel de administración de Pokémon con Flet 1.0."""
 
 import flet as ft
 
+from app.principal import AplicacionPrincipal
+
 
 def main(page):
-    """Configura la página principal y muestra el mensaje de bienvenida.
-
-    Parámetros:
-        page: la página (ventana) que Flet crea al arrancar la app.
-    """
+    """Configura la ventana y añade el componente principal de la aplicación."""
     page.title = "Panel de administración de Pokémon de Bruno y Álvaro"
-    page.vertical_alignment = ft.MainAxisAlignment.CENTER
-    page.horizontal_alignment = ft.CrossAxisAlignment.CENTER
+    page.padding = 0
+    page.theme = ft.Theme(color_scheme_seed=ft.Colors.RED)
+    page.window.width = 1000
+    page.window.height = 700
+    page.window.min_width = 640
+    page.window.min_height = 480
+    page.add(AplicacionPrincipal())
 
-    page.add(
-        ft.Text("Hola mundo", size=32, weight=ft.FontWeight.BOLD, color=ft.Colors.RED),
-        ft.Text("Panel de administración de Pokémon", color=ft.Colors.BLUE_GREY),
-    )
 
-
-# Flet 1.0: se arranca con ft.run (ft.app ya no existe)
-ft.run(main)
+if __name__ == "__main__":
+    ft.run(main)
