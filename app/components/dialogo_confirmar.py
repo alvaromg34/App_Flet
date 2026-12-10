@@ -15,11 +15,19 @@ def confirmar(page, titulo, mensaje, al_confirmar, texto_boton="Borrar"):
     """
 
     def cancelar(evento):
-        """Cierra el diálogo sin hacer nada."""
+        """Cierra el diálogo sin hacer nada.
+
+        Parámetros:
+            evento: evento del botón Cancelar (no se usa).
+        """
         page.pop_dialog()
 
     def aceptar(evento):
-        """Cierra el diálogo y ejecuta la acción confirmada."""
+        """Cierra el diálogo y ejecuta la acción confirmada.
+
+        Parámetros:
+            evento: evento del botón de confirmar (no se usa).
+        """
         page.pop_dialog()
         al_confirmar()
 

@@ -8,7 +8,11 @@ class BarraNavegacion(ft.NavigationRail):
     """Ofrece los destinos Pokémon, Catálogos y Usuarios en ese orden."""
 
     def init(self):
-        """Configura los destinos y conserva el manejador on_change recibido."""
+        """Configura el aspecto y los tres destinos de la barra.
+
+        El manejador on_change no se toca aquí: se recibe al crear la barra
+        (BarraNavegacion(on_change=...)) y lo define AplicacionPrincipal.
+        """
         super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.selected_index = 0
         self.label_type = ft.NavigationRailLabelType.ALL

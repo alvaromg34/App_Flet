@@ -7,7 +7,11 @@ from app.principal import AplicacionPrincipal
 
 
 def main(page):
-    """Configura la ventana y añade el componente principal de la aplicación."""
+    """Configura la ventana y añade el componente principal de la aplicación.
+
+    Parámetros:
+        page: la página (ventana) que crea Flet al arrancar.
+    """
     crear_tablas()  # si la base de datos es nueva, crea las tablas antes de que las vistas consulten
     page.title = "Panel de administración de Pokémon de Bruno y Álvaro"
     page.padding = 0

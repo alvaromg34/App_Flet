@@ -7,10 +7,10 @@
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
 - Fase actual: Fase 5 - Catálogos, relaciones y datos iniciales (por empezar). Fases 0-4 cerradas; la parte personal de Álvaro de la fase 3 sigue pendiente
-- Última actualización: 2026-12-03
+- Última actualización: 2026-12-10
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
-- Python: 3.14.10 (Mac, Homebrew, registrado anteriormente) / 3.14.6 (Windows, verificado el 2026-12-03)
+- Python: 3.14.10 (Mac de Bruno, verificado el 2026-12-10) / 3.14.6 (Windows de Álvaro, verificado el 2026-12-03)
 - Flet: 1.0 (fijado flet[all]==1.0.5). Verificado por ejecución en .venv de Windows: 1.0.5
 - SQLAlchemy: 2.1.9, estilo 2.0 (DeclarativeBase, Mapped, mapped_column, select())
 - python-dotenv: 1.2.4
@@ -36,6 +36,7 @@ App_Flet/
 ├── BITACORA.md
 ├── CONTEXTO.md
 ├── PROMPT_ARRANQUE.md
+├── README.md          # cómo instalar y ejecutar el proyecto (se completa en la fase 11)
 ├── app/
 │   ├── __init__.py
 │   ├── config.py      # lee el .env
@@ -66,6 +67,7 @@ App_Flet/
 │   ├── probar_repo.py         # pruebas del repositorio de Pokémon sobre prueba_repo.db
 │   └── seed.py                # carga los datos iniciales en pokemon.db (idempotente)
 ├── docs/
+│   ├── fase2_salida_probar_orm.txt  # salida real de probar_orm.py (evidencia fase 2)
 │   ├── fase2_sql_generado.md   # SQL a mano frente al generado (entregable fase 2)
 │   ├── modelo_alternativas.md  # alternativas A y B comparadas (fase 1.2)
 │   ├── modelo_datos.md         # E/R, relacional y diagramas (Pokémon)
@@ -148,6 +150,7 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - 2026-11-30 Sin anotaciones de tipo, salvo Mapped[...] en los modelos - en SQLAlchemy 2.0 esas anotaciones definen las columnas y son obligatorias.
 - 2026-11-30 Repositorio compartido alvaromg34/App_Flet, público - proyecto en pareja; el profesor autoriza que sea público.
 - 2026-11-30 Se elimina el README inicial de GitHub - el README.md definitivo se escribirá en la fase 11.
+- 2026-12-10 README.md mínimo adelantado (instalar, cargar datos, ejecutar y scripts) - para que el compañero o el profesor puedan ejecutar el proyecto ya; se completa en la fase 11.
 - 2026-11-30 Patrón especie + ejemplar: Digimon = especie (nombre único, valores base); en el segundo proyecto, tabla Ejemplar (usuario + especie + sus estadísticas) - cada usuario tendrá su propio Agumon y la importación sigue sin duplicar.
 - ~~2026-11-30 Catálogos: Nivel y Tipo (1:N), Familia y Movimiento (N:M) - un digimon puede tener varias familias y varios movimientos.~~ (sustituida el 2026-12-03)
 - 2026-11-30 Movimientos como catálogo y no como texto - se pueden reutilizar, filtrar y usar en las peleas del segundo proyecto.
@@ -183,10 +186,11 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Sin anotaciones de tipo (`: str`, `-> None`), excepto `Mapped[...]` en los modelos
 
 ## 8. Estado actual
-- Hecho: fases 0, 1 y 2 cerradas (commits 0736f92 y 48c8ea1). Fase 3: main.py mínimo, app/principal.py (AplicacionPrincipal), BarraNavegacion (NavigationRail) y tres vistas vacías (Pokémon, Catálogos, Usuarios), cada una en su archivo y clase.
-- Funciona (comprobado ejecutando, sin ventana): construcción de todos los componentes; sección inicial Pokémon; navegación 1-2-0-2 sin duplicar controles; propiedades e iconos existentes en Flet 1.0.5. Flet 1.0.5 tiene actualización automática al terminar cada evento (comprobado en el paquete).
-- Fase 2 revisada: borrar un tipo o movimiento en uso con su lista cargada se saltaba el RESTRICT → corregido con viewonly=True; borrar una preevolución deja sus evoluciones con evoluciona_de = NULL (comprobado).
-- Error de la fase 3 resuelto (2026-12-10): con ventana, la barra lateral mostraba «Error displaying NavigationRail: height is unbounded». Causa: los init() de los componentes no llamaban a super().init(), y Column/Row perdían la marca interna host_expanded, así que expand no funcionaba. Corregido en los 5 componentes; pendiente confirmarlo con ventana.
+- Hecho: fases 0 a 4 cerradas. Fase 4: pokemon_repo y catalogo_repo (listar), listado con DataTable, formulario de alta/edición con validación, borrado con confirmación, seed idempotente (scripts/seed.py) y README mínimo.
+- Funciona (comprobado el 2026-12-10 con ventana y con scripts): navegación entre las 3 secciones; CRUD completo de Pokémon desde la interfaz; errores mostrados sin romper la app; probar_orm.py, probar_repo.py (8 OK) y seed sin duplicar.
+- Corregido en la revisión: barra lateral (super().init() en los componentes), ruta de pokemon.db con flet run (config.py), refresco de la tabla tras guardar (update()), borrado de catálogos en uso con la lista cargada (viewonly=True).
+- Limitaciones conocidas (se resuelven en la fase 5): el formulario todavía no permite elegir tipos, movimientos ni evolución, así que un Pokémon creado desde la app queda sin tipos ni movimientos (incumple temporalmente «1-2 tipos» y «al menos 1 movimiento»). La sección Catálogos sigue vacía.
+- Pendiente de Álvaro (fase 3): cambio a mano propio, respuestas sin consultar y contrastar su prompt 3.1 con el cuaderno.
 
 ## 9. Siguiente tarea
 - Después: Fase 5 - Catálogos (CRUD de generación, tipo y movimiento con el mismo patrón), Dropdown/selección de tipos (1-2) y movimientos (mín. 1) y evolución en el formulario de Pokémon, y botón «Inicializar datos» que llama a seed_service.inicializar_datos(). Trabajar en una rama (Anexo C, sección 10).
