@@ -6,7 +6,7 @@
 - Objetivo: CRUD de Pokémon con búsqueda y login, con base de datos y ORM
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
-- Fase actual: Fase 3 - Esqueleto de la interfaz (código hecho y revisado; falta la parte personal de Álvaro y el cierre)
+- Fase actual: Fase 4 - CRUD de Pokémon (pasos 1 y 2 hechos: repositorio y listado). Fase 3 cerrada (comprobada con ventana el 2026-12-10)
 - Última actualización: 2026-12-03
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
@@ -41,17 +41,26 @@ App_Flet/
 │   ├── database.py    # engine, PRAGMA FK, SessionLocal, Base, crear_tablas()
 │   ├── models.py      # Usuario, Generacion, Tipo, Movimiento, Pokemon + 2 tablas intermedias
 │   ├── principal.py   # AplicacionPrincipal: cabecera, barra y contenedor de sección
+│   ├── repositories/
+│   │   ├── __init__.py
+│   │   ├── errores.py       # ErrorDatos: errores de BD con mensaje para el usuario
+│   │   └── pokemon_repo.py  # listar, obtener, crear, actualizar, borrar
+│   ├── services/
+│   │   ├── __init__.py
+│   │   └── seed_service.py  # inicializar_datos(): catálogos y Pokémon de ejemplo, sin duplicar
 │   ├── components/
 │   │   ├── __init__.py
 │   │   └── barra_navegacion.py  # BarraNavegacion hereda de NavigationRail
 │   └── views/
 │       ├── __init__.py
-│       ├── pokemon_view.py     # PokemonView, sección vacía
+│       ├── pokemon_view.py     # PokemonView: DataTable con el listado (fase 4)
 │       ├── catalogos_view.py   # CatalogosView, sección vacía
 │       └── usuarios_view.py    # UsuariosView, sección vacía
 ├── scripts/
 │   ├── comprobar_conexion.py  # conexión y FK activas
-│   └── probar_orm.py          # pruebas del ORM sobre prueba_orm.db
+│   ├── probar_orm.py          # pruebas del ORM sobre prueba_orm.db
+│   ├── probar_repo.py         # pruebas del repositorio de Pokémon sobre prueba_repo.db
+│   └── seed.py                # carga los datos iniciales en pokemon.db (idempotente)
 ├── docs/
 │   ├── fase2_sql_generado.md   # SQL a mano frente al generado (entregable fase 2)
 │   ├── modelo_alternativas.md  # alternativas A y B comparadas (fase 1.2)
@@ -110,6 +119,13 @@ Alternativa A (una tabla por catálogo), versión Pokémon. E/R, relacional y di
 Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en uso (RESTRICT); al borrar un Pokémon se borran sus filas en las tablas intermedias (CASCADE) y sus evoluciones quedan sin preevolución (SET NULL). La app valida: 1 o 2 tipos, rangos de ataque/defensa y nivel de evolución 1-100.
 
 ## 6. Decisiones tomadas
+- 2026-12-10 Todo init() de un componente propio empieza con super().init() - sin él el control padre no se inicializa (en Column/Row deja de funcionar expand).
+- 2026-12-10 seed_service.py adelantado al paso 2 (generaciones, 18 tipos, 12 movimientos y 7 Pokémon de ejemplo) - hacía falta tener datos para ver el listado; es idempotente (busca por nombre antes de crear) y lo usará el botón «Inicializar datos» de la fase 5.
+- 2026-12-10 main.py llama a crear_tablas() al arrancar - con una base de datos nueva las vistas no fallan al consultar.
+- 2026-12-10 Fase 4: el Dropdown de generación entra ya en el formulario, con un seed.py mínimo (9 generaciones) - generacion_id es obligatorio; tipos, movimientos y evolución llegan en la fase 5.
+- 2026-12-10 Los repositorios devuelven objetos del modelo con sus relaciones precargadas (selectinload) - la vista puede usarlas con la sesión cerrada, sin DetachedInstanceError ni una consulta por fila.
+- 2026-12-10 Validación: la vista valida el formulario (vacíos, números, rangos) con error=; el repositorio comprueba el nombre único y traduce IntegrityError a ErrorDatos con un mensaje para el usuario.
+- 2026-12-10 Una sesión por operación del repositorio (with SessionLocal() as session) - transacciones cortas; crear/actualizar devuelven el objeto releído con obtener().
 - 2026-12-03 Un Pokémon tiene al menos 1 movimiento (E/R (1,N); lo valida la app) - sin movimientos no podría combatir en el segundo proyecto, y al importar siempre se asignan de 2 a 4.
 - 2026-12-03 Se elimina PLAN.md - no estaba en la estructura aprobada y repetía CONTEXTO; los pendientes útiles pasan a las secciones 8 y 9.
 - 2026-12-03 Fase 3 contrastada con el ZIP flet_ia_alumnos: NavigationRail, Container.content y una clase por sección en su archivo. Se mantienen Pokémon, Catálogos y Usuarios; el login se implementará en fase 7.
@@ -159,11 +175,10 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Hecho: fases 0, 1 y 2 cerradas (commits 0736f92 y 48c8ea1). Fase 3: main.py mínimo, app/principal.py (AplicacionPrincipal), BarraNavegacion (NavigationRail) y tres vistas vacías (Pokémon, Catálogos, Usuarios), cada una en su archivo y clase.
 - Funciona (comprobado ejecutando, sin ventana): construcción de todos los componentes; sección inicial Pokémon; navegación 1-2-0-2 sin duplicar controles; propiedades e iconos existentes en Flet 1.0.5. Flet 1.0.5 tiene actualización automática al terminar cada evento (comprobado en el paquete).
 - Fase 2 revisada: borrar un tipo o movimiento en uso con su lista cargada se saltaba el RESTRICT → corregido con viewonly=True; borrar una preevolución deja sus evoluciones con evoluciona_de = NULL (comprobado).
-- Errores abiertos: ninguno conocido. El commit a2d4a37 hablaba de «errores pendientes» sin detallarlos; falta la prueba con ventana en Windows.
+- Error de la fase 3 resuelto (2026-12-10): con ventana, la barra lateral mostraba «Error displaying NavigationRail: height is unbounded». Causa: los init() de los componentes no llamaban a super().init(), y Column/Row perdían la marca interna host_expanded, así que expand no funcionaba. Corregido en los 5 componentes; pendiente confirmarlo con ventana.
 
 ## 9. Siguiente tarea
-- Cerrar la fase 3 (parte de Álvaro): ejecutar la app con ventana (navegar varias veces, redimensionar y cerrar) e indicar si hay algún error real; escribir en la bitácora su prompt 3.1 rellenado; hacer y anotar un cambio a mano; responder sin mirar las dos preguntas del cuaderno (evento y propiedad que cambian la sección; para qué sirve update() teniendo en cuenta la actualización automática de Flet 1.0); reescribir en primera persona sus filas de la bitácora.
-- Después: Fase 4 - CRUD de Pokémon (pokemon_repo.py, listado y formulario con validaciones: 1-2 tipos, al menos 1 movimiento).
+- Fase 4: paso 3 (formulario de alta/edición en AlertDialog con Dropdown de generación + catalogo_repo.listar), paso 4 (borrado con confirmación y mensaje), paso 5 (cierre).
 
 ## 10. Código de referencia
 (Pega solo los archivos necesarios para la tarea, completos)

@@ -2,11 +2,13 @@
 
 import flet as ft
 
+from app.database import crear_tablas
 from app.principal import AplicacionPrincipal
 
 
 def main(page):
     """Configura la ventana y añade el componente principal de la aplicación."""
+    crear_tablas()  # si la base de datos es nueva, crea las tablas antes de que las vistas consulten
     page.title = "Panel de administración de Pokémon de Bruno y Álvaro"
     page.padding = 0
     page.theme = ft.Theme(color_scheme_seed=ft.Colors.RED)
