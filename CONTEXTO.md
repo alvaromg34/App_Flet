@@ -6,7 +6,7 @@
 - Objetivo: CRUD de Pokémon con búsqueda y login, con base de datos y ORM
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
-- Fase actual: Fase 4 - CRUD de Pokémon (pasos 1 y 2 hechos: repositorio y listado). Fase 3 cerrada (comprobada con ventana el 2026-12-10)
+- Fase actual: Fase 4 - CRUD de Pokémon (pasos 1 a 4 hechos: repositorio, listado, alta/edición y borrado; falta el cierre). Fase 3 cerrada (comprobada con ventana el 2026-12-10)
 - Última actualización: 2026-12-03
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
@@ -19,7 +19,8 @@
 - Entorno local de Windows: .venv seleccionado; dependencias fijadas instaladas. El Python global tenía Flet 1.1.2 y no se ha modificado.
 
 ## 3. PROHIBIDO (sintaxis antigua)
-- Flet: ft.app(target=main), ElevatedButton, ft.colors / ft.icons (en minúscula), error_text, page.go, page.open, Dropdown on_change, page.client_storage
+- Flet: ft.app(target=main), ElevatedButton, ft.colors / ft.icons (en minúscula), TextField(error_text=...) (se usa error=), page.go, page.open, Dropdown on_change, page.client_storage
+- Ojo: en Flet 1.0.5 Dropdown NO tiene error; su error se muestra con error_text (comprobado en el paquete)
 - SQLAlchemy: declarative_base(), session.query(), Column() en las clases de modelo (se usa Mapped + mapped_column; Column() solo en las Table() de asociación), sintaxis 1.x
 - Si no estás seguro de que algo exista en mi versión, dímelo. No lo inventes.
 
@@ -43,6 +44,7 @@ App_Flet/
 │   ├── principal.py   # AplicacionPrincipal: cabecera, barra y contenedor de sección
 │   ├── repositories/
 │   │   ├── __init__.py
+│   │   ├── catalogo_repo.py # listar("generacion" | "tipo" | "movimiento")
 │   │   ├── errores.py       # ErrorDatos: errores de BD con mensaje para el usuario
 │   │   └── pokemon_repo.py  # listar, obtener, crear, actualizar, borrar
 │   ├── services/
@@ -50,10 +52,12 @@ App_Flet/
 │   │   └── seed_service.py  # inicializar_datos(): catálogos y Pokémon de ejemplo, sin duplicar
 │   ├── components/
 │   │   ├── __init__.py
-│   │   └── barra_navegacion.py  # BarraNavegacion hereda de NavigationRail
+│   │   ├── barra_navegacion.py  # BarraNavegacion hereda de NavigationRail
+│   │   └── dialogo_confirmar.py # confirmar(page, titulo, mensaje, al_confirmar): diálogo reutilizable
 │   └── views/
 │       ├── __init__.py
-│       ├── pokemon_view.py     # PokemonView: DataTable con el listado (fase 4)
+│       ├── pokemon_view.py     # PokemonView: DataTable, botón Nuevo, editar y borrar por fila
+│       ├── pokemon_form.py     # FormularioPokemon: AlertDialog de alta y edición con validación
 │       ├── catalogos_view.py   # CatalogosView, sección vacía
 │       └── usuarios_view.py    # UsuariosView, sección vacía
 ├── scripts/
@@ -122,6 +126,13 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - 2026-12-10 Todo init() de un componente propio empieza con super().init() - sin él el control padre no se inicializa (en Column/Row deja de funcionar expand).
 - 2026-12-10 seed_service.py adelantado al paso 2 (generaciones, 18 tipos, 12 movimientos y 7 Pokémon de ejemplo) - hacía falta tener datos para ver el listado; es idempotente (busca por nombre antes de crear) y lo usará el botón «Inicializar datos» de la fase 5.
 - 2026-12-10 main.py llama a crear_tablas() al arrancar - con una base de datos nueva las vistas no fallan al consultar.
+- 2026-12-10 Borrado con diálogo de confirmación reutilizable (components/dialogo_confirmar.py, modal) y SnackBar con el resultado; si el Pokémon ya no existe, se avisa sin romper la app.
+- 2026-12-10 Tras guardar se llama a self.update() en la vista - la actualización automática de Flet 1.0 se omite si en el evento ya se llamó a update() (page.show_dialog/pop_dialog lo hacen), y la tabla no se refrescaba (comprobado en flet/messaging/session.py).
+- 2026-12-10 config.py convierte la ruta relativa de SQLite en absoluta desde la raíz del proyecto - «flet run» arranca la app con la carpeta de trabajo en .flet/storage/data y creaba allí otra pokemon.db vacía (comprobado en flet_cli/commands/run.py).
+- 2026-12-10 Un solo formulario (FormularioPokemon) para crear y editar: si recibe un Pokémon lo edita, si no crea uno - evita duplicar código. Es una clase normal que construye un AlertDialog (no un @ft.control), porque guarda objetos del modelo que no deben enviarse a la ventana.
+- 2026-12-10 Rango provisional de ataque y defensa: 1-255 (máximo de los juegos) - se revisará en la fase 8.
+- 2026-12-10 Errores de validación en cada campo (TextField.error / Dropdown.error_text); errores de BD (ErrorDatos) en un texto rojo dentro del diálogo, que no se cierra; éxito con SnackBar mediante page.show_dialog.
+- 2026-12-10 catalogo_repo recibe el nombre del catálogo ("generacion", "tipo", "movimiento") - las vistas no importan los modelos.
 - 2026-12-10 Fase 4: el Dropdown de generación entra ya en el formulario, con un seed.py mínimo (9 generaciones) - generacion_id es obligatorio; tipos, movimientos y evolución llegan en la fase 5.
 - 2026-12-10 Los repositorios devuelven objetos del modelo con sus relaciones precargadas (selectinload) - la vista puede usarlas con la sesión cerrada, sin DetachedInstanceError ni una consulta por fila.
 - 2026-12-10 Validación: la vista valida el formulario (vacíos, números, rangos) con error=; el repositorio comprueba el nombre único y traduce IntegrityError a ErrorDatos con un mensaje para el usuario.
@@ -178,7 +189,8 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Error de la fase 3 resuelto (2026-12-10): con ventana, la barra lateral mostraba «Error displaying NavigationRail: height is unbounded». Causa: los init() de los componentes no llamaban a super().init(), y Column/Row perdían la marca interna host_expanded, así que expand no funcionaba. Corregido en los 5 componentes; pendiente confirmarlo con ventana.
 
 ## 9. Siguiente tarea
-- Fase 4: paso 3 (formulario de alta/edición en AlertDialog con Dropdown de generación + catalogo_repo.listar), paso 4 (borrado con confirmación y mensaje), paso 5 (cierre).
+- Cerrar la fase 4: comprobar con ventana el borrado, cambio a mano, responder las 3 preguntas del cuaderno (por qué la vista no usa select(), cómo se refresca la tabla, qué pasa con dos Pokémon del mismo nombre), rellenar los huecos de la bitácora y commit.
+- Después: Fase 5 - Catálogos (CRUD de generación, tipo y movimiento con el mismo patrón), Dropdown/selección de tipos (1-2) y movimientos (mín. 1) y evolución en el formulario de Pokémon, y botón «Inicializar datos» que llama a seed_service.inicializar_datos(). Trabajar en una rama (Anexo C, sección 10).
 
 ## 10. Código de referencia
 (Pega solo los archivos necesarios para la tarea, completos)

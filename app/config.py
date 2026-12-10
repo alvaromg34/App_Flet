@@ -17,8 +17,33 @@ RAIZ_PROYECTO = Path(__file__).resolve().parent.parent
 # Con la ruta explícita funciona aunque se ejecute desde otra carpeta.
 load_dotenv(RAIZ_PROYECTO / ".env")
 
+
+
+def _sqlite_desde_la_raiz(url):
+    """Convierte una ruta relativa de SQLite en absoluta, partiendo de la raíz del proyecto.
+
+    «flet run» arranca la app con la carpeta de trabajo en .flet/storage/data,
+    así que una ruta relativa como sqlite:///pokemon.db crearía allí otra base
+    de datos vacía. Las URL de otros motores (MariaDB) y las rutas absolutas
+    no se tocan.
+
+    Parámetros:
+        url: cadena de conexión leída del .env.
+
+    Devuelve:
+        La misma URL, con la ruta del archivo absoluta si era SQLite relativa.
+    """
+    prefijo = "sqlite:///"
+    if not url.startswith(prefijo):
+        return url
+    ruta = url[len(prefijo):]
+    if ruta == ":memory:" or Path(ruta).is_absolute():
+        return url
+    return prefijo + str(RAIZ_PROYECTO / ruta)
+
+
 # Cadena de conexión a la base de datos
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///pokemon.db")
+DATABASE_URL = _sqlite_desde_la_raiz(os.getenv("DATABASE_URL", "sqlite:///pokemon.db"))
 
 # Si es True, SQLAlchemy muestra en consola cada sentencia SQL que ejecuta
 ECHO_SQL = os.getenv("ECHO_SQL", "false").lower() == "true"
