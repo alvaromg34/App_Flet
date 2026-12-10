@@ -1,24 +1,221 @@
-# BITÁCORA DE TRABAJO CON IA
+# Bitácora de trabajo con IA
 
-| Fecha | Fase / iteración | Qué pedí (resumen del prompt) | Qué generó la IA | Qué cambié o corregí yo | Qué he aprendido / dudas | Commit |
-|-------|------------------|-------------------------------|------------------|-------------------------|--------------------------|--------|
-| 2026-11-30 | Fase 0 · 1. Estructura inicial | Leer enunciado, guía y cuaderno de la fase 0, y preparar el proyecto con Flet 1.0, Python 3.14 y SQLAlchemy 2.x | .gitignore (plantilla + storage/ y build/), requirements.txt con versiones fijadas (flet[all] 1.0.5, SQLAlchemy 2.1.9, python-dotenv 1.2.4), main.py con Hola mundo (ft.run), CONTEXTO.md, BITACORA.md y PROMPT_ARRANQUE.md adaptados a Flet 1.0 | Decidí usar Flet 1.0 en lugar de 0.86 y escribir sin anotaciones de tipo (salvo Mapped en los modelos) | Diferencias Flet 0.86 → 1.0: ft.run en vez de ft.app, ft.Button, ft.Colors. En SQLAlchemy 2.0 las anotaciones Mapped definen las columnas, por eso son obligatorias | a7ad8cd |
-| 2026-11-30 | Fase 0 · 2. Entorno virtual | Cómo crear el entorno si el Mac solo tiene Python 3.9.6 | Pasos para instalar Python 3.14 junto al del sistema (Homebrew o python.org) y crear el venv con python3.14 | Instalé Python 3.14.10 con Homebrew. Al copiar el comando con un comentario se crearon 6 entornos (#, ←, no...): borré los sobrantes y dejé solo .venv | Flet 1.0 necesita Python ≥ 3.10; el Python del sistema no se toca. En zsh el # no es comentario en la terminal (setopt interactivecomments). Comprobé con pip show: flet 1.0.5 y SQLAlchemy 2.1.9 dentro de .venv | a7ad8cd |
-| 2026-11-30 | Fase 0 · 3. Hola mundo | Ejecutar el Hola mundo y comprobarlo | Comando flet run main.py y qué se debía ver | Cambio a mano en main.py: título de la ventana con nuestros nombres y «Hola mundo» en rojo (color=ft.Colors.RED) | flet run crea la carpeta .flet/, que trae su propio .gitignore y no se sube. En Flet 1.0 los colores van con ft.Colors (mayúscula). Si no guardas el archivo (Cmd+S), git diff no ve el cambio | 4cf67cc |
-| 2026-11-30 | Fase 0 · 4. Git y GitHub | Conectar el proyecto al repositorio compartido alvaromg34/App_Flet | Comandos para el primer commit, remote, pull --allow-unrelated-histories, borrar el README y push | Decidimos repo compartido en pareja y público (el profesor lo autoriza). El pull falló por ramas divergentes: configuré git config pull.rebase false y repetí | Unir dos historiales sin commits comunes; diferencia entre merge y rebase; por qué no forzar el push en un repo compartido | 6464d3e, fc1a04c |
-| 2026-11-30 | Fase 1 · 1.1 Requisitos | Prompt 1.1: preguntas para definir los requisitos y lista numerada | 5 preguntas, aclaración especie/ejemplar, opciones para los movimientos y propuesta de listado; lista en docs/requisitos.md | Decidimos: digimon = especie; catálogos nivel, tipo, familia (N:M) y movimiento (N:M, opción catálogo); listado, filtros, orden, 10 por página; no borrar catálogos en uso | Diferencia entre modelar especies y ejemplares; cuándo una relación es N:M. Quiero que cada usuario tenga su propio Agumon → patrón especie + ejemplar (la tabla Ejemplar se implementa en el segundo proyecto) | b5f5846 |
-| 2026-11-30 | Fase 1 · 1.2 Modelo de datos | Prompt 1.2: 2 alternativas de modelo relacional en Mermaid con ventajas y desventajas | Alternativa A (una tabla por catálogo, 8 tablas) y B (catálogo genérico, 4 tablas), más la parte de ejemplares y equipos para el segundo proyecto (docs/modelo_alternativas.md) | Elegimos la A. Confirmamos que un admin no puede borrarse a sí mismo | Por qué una N:M necesita tabla intermedia; RESTRICT para no borrar catálogos en uso; UNIQUE(equipo_id, digimon_id) para no repetir especie en un equipo | c996968 |
-| 2026-11-30 | Fase 1 · 1.3 Estructura | Prompt 1.3: estructura de carpetas para separar modelos, repositorios, pantallas y componentes | Árbol por capas (app/database, models, repositories, services, views, components; scripts, data, tests) con el motivo de cada carpeta | Aprobamos el árbol; elegimos un solo catalogo_repo.py y models.py en un archivo. Cambio a mano: apartado «Explicado con nuestras palabras» en docs/modelo_datos.md | Diferencia entre repositorio (lee/guarda) y servicio (decide); por qué las vistas no hacen consultas | 7a1f03d |
-| 2026-12-03 | Fase 2 · 1. Tutor SQL → ORM | Prompt 2.1: explicar Engine, Session, modelo, relationship y commit relacionándolos con SQL (ejemplo alumno/curso) | Explicación con tabla de equivalencias, ejemplo completo y el SQL que genera cada línea; 3 preguntas | Pedí añadir a modelo_datos.md el E/R conceptual y el relacional en notación textual (lo revisaré y ajustaré yo) | Engine = una vez; Session = una por operación. Sin commit → ROLLBACK al cerrar el with. Carga perezosa: bruno.curso lanza un segundo SELECT (y por eso DetachedInstanceError con la sesión cerrada) | 0736f92 |
-| 2026-12-03 | Fase 2 · 2. Conexión | Prompt 2.2 (parte): config, .env y database.py con engine, PRAGMA de FK y sesiones | config.py, .env, .env.example, app/database.py y scripts/comprobar_conexion.py | Lo ejecuté desde scripts/ y falló (No module named 'app'). Se detectó que un paquete externo «config» del .venv tapaba al nuestro: movimos config.py a app/ y el .env se carga con ruta explícita | Ejecutar siempre desde la raíz con python -m. SQLite no aplica las FK si no se activa el PRAGMA en cada conexión. Choque de nombres entre módulos | 0736f92 |
-| 2026-12-03 | Fase 2 · 3-4. Modelos e inserción | Prompt 2.2: modelos de la sección 5 y script que cree las tablas e inserte | app/models.py y scripts/probar_orm.py (BD de prueba aparte); comprobado RESTRICT/CASCADE | Ejecuté el script y comparé los CREATE TABLE con mi relacional textual | Table() para las N:M; FK frente a relationship; passive_deletes para que decida la BD | 0736f92 |
-| 2026-12-03 | Fase 2 · Cambio a Pokémon | Pasar de Digimon a Pokémon adaptando las relaciones | Propuesta de equivalencias; modelos, script, requisitos, E/R, relacional y CONTEXTO adaptados | Decidimos: tipo N:M (máx. 2), generación en lugar de nivel, quitar familia; el nivel que sube es del ejemplar y la especie guarda a qué nivel evoluciona | Autorrelación (FK a la misma tabla, remote_side); el ORM ordena los INSERT por dependencias, así que no hay que suponer los id | 0736f92 |
-| 2026-12-03 | Fase 2 · 5. Consultas | Prompt 2.3: listar, buscar, filtrar con JOIN, actualizar y borrar comparando con el SQL a mano | Secciones 4-7 de probar_orm.py: consultas, UPDATE, DELETE y experimentos (RESTRICT, commit olvidado, DetachedInstanceError) | Comparé cada «SQL a mano» con el echo | ilike → lower(...) LIKE lower(?); JOIN N:M pasa por la tabla intermedia; LIMIT/OFFSET = paginación; flush ≠ commit (Bulbasaur se ve dentro de la sesión pero no se guarda) | 0736f92 |
-| 2026-12-03 | Fase 3 · Esqueleto y revisión del cuaderno | Aporté flet_ia_alumnos.zip y pedí ajustar lo necesario para la fase 3 | Contrastó enunciado y cuadernos; actualizó PLAN.md; creó AplicacionPrincipal, NavigationRail y tres vistas vacías en archivos separados; simplificó main.py; preparó .venv con las versiones fijadas | Pendiente: cambio manual del alumno y comprobación visual. No se atribuyen al alumno los cambios generados por la IA | Pendiente de responder por el alumno: evento on_change, selected_index, Container.content y update(). La IA verificó versiones, sintaxis y construcción; la inspección visual no se pudo completar. Flet 1.0 también dispone de actualización automática | Pendiente |
-| 2026-12-03 | Fase 3 · Punto de guardado | Indiqué que todavía hay errores y pedí guardar el avance para corregirlos más adelante | Registró el estado pendiente y preparó el commit del esqueleto y su documentación | Confirmé que hay errores; pendiente aportar los detalles y corregirlos | La fase 3 sigue abierta; el commit no implica validación funcional | Commit de avance: «Fase 3: guardar esqueleto con errores pendientes» (incluye la fila anterior; consultar git log) |
-| 2026-12-03 | Fase 3 · Revisión (Bruno) | Revisar la fase 3 de Álvaro contra el cuaderno | Revisión ejecutando el código: la navegación funciona y cumple el cuaderno; faltan cambio a mano, preguntas y prompt 3.1 de Álvaro. Reproducido un fallo de la fase 2 detectado por la IA de Álvaro: con la lista cargada se podía borrar un tipo o movimiento en uso | Decidí: aplicar viewonly=True en Tipo/Movimiento.pokemons (probado, nuevos experimentos a2 y d), mínimo 1 movimiento por Pokémon y eliminar PLAN.md | Un RESTRICT que solo se prueba en un caso no está comprobado; viewonly hace que el ORM no toque la tabla intermedia desde el catálogo. En Flet 1.0 hay actualización automática al acabar un evento | d30f06b |
-| 2026-12-10 | Fase 3 · Prueba con ventana y corrección (Bruno) | Ejecuté la app y la barra lateral no aparecía (error «NavigationRail: height is unbounded»); pedí encontrar la causa | Diagnóstico: los init() de los componentes no llamaban a super().init(), Column/Row perdían host_expanded y expand no funcionaba. Añadido super().init() en los 5 componentes | Probé la app con ventana, vi el error y confirmé que tras la corrección la barra aparece y navega entre las 3 secciones. Cambio a mano: subtítulo de principal.py («Administración de Pokémons») | Un componente que hereda de un control de Flet debe llamar a super().init(); un error de dibujo no se ve en pruebas sin ventana. Evento: on_change de la NavigationRail; propiedad: area_contenido.content según selected_index. update() envía los cambios a la ventana; en Flet 1.0 hay actualización automática al terminar el evento, salvo que ya se haya llamado a update() | (commit) |
-| 2026-12-10 | Fase 4 · 1. Repositorio | Pedí seguir con la fase 4 con las decisiones recomendadas por falta de tiempo. Prompt 4.1: (plantilla del cuaderno rellenada después, con ayuda de la IA) «Crea app/repositories/pokemon_repo.py con funciones para listar, obtener, crear, actualizar y borrar Pokémon usando SQLAlchemy 2.1.9 en estilo 2.0 (select(), Mapped, mapped_column) y una sesión por operación (with SessionLocal() as session), devolviendo los objetos con sus relaciones ya cargadas. Restricción de capas: las vistas no importan SQLAlchemy ni los modelos, solo el repositorio. Incluye manejo de errores (nombre repetido e IntegrityError traducidos a una excepción ErrorDatos con un mensaje para el usuario) y docstrings en español. Dime cómo probarlo con un script de consola sobre una base de datos de prueba.» | app/repositories/pokemon_repo.py (listar, obtener, crear, actualizar, borrar), errores.py (ErrorDatos) y scripts/probar_repo.py con 8 comprobaciones, incluidos los casos de error | Acepté las decisiones: Dropdown de generación con seed mínimo, objetos con relaciones precargadas, validación en la vista y errores de BD en el repositorio | Patrón repositorio: las vistas no usan select(), solo el repositorio consulta (se puede cambiar de BD sin tocar las pantallas, reutilizar y probar sin ventana). selectinload evita una consulta por fila. Nombre repetido: el repositorio lo comprueba antes y lanza ErrorDatos; UNIQUE en la BD como red de seguridad | (commit) |
-| 2026-12-10 | Fase 4 · 2. Listado | Prompt 4.2: (plantilla del cuaderno rellenada después, con ayuda de la IA) «Crea la vista de Pokémon con un ft.DataTable de Flet 1.0 que use solo pokemon_repo. Columnas: imagen, nombre, generación, tipos, ataque, defensa y shiny. Estructura actual del proyecto: sección 4 de CONTEXTO.md, app/principal.py y app/views/pokemon_view.py. Dime qué comprobación debo hacer y qué debería ver (la tabla con los Pokémon cargados con un seed que no duplique datos).» | PokemonView con DataTable (imagen, nombre, generación, tipos, ataque, defensa, shiny) que usa solo pokemon_repo.listar(); seed_service.py + scripts/seed.py (idempotente); main.py crea las tablas al arrancar | Ejecuté el seed (dos veces, sin duplicar) y comprobé la tabla con los 7 Pokémon en la ventana | Idempotente = buscar por nombre antes de crear | (commit) |
-| 2026-12-10 | Fase 4 · 3. Crear y editar | Prompt 4.3: (plantilla del cuaderno rellenada después, con ayuda de la IA) «Añade un formulario de alta y edición de Pokémon en un ft.AlertDialog que se muestre con page.show_dialog (Flet 1.0, no page.open) con validación de nombre (obligatorio), ataque y defensa (enteros entre 1 y 255), generación (obligatoria) e imagen (URL opcional), mostrando el error debajo de cada campo con la propiedad error (error_text en el Dropdown) y los errores de base de datos dentro del diálogo. Reutiliza el mismo formulario para crear y para editar.» | FormularioPokemon (AlertDialog con page.show_dialog) para alta y edición; validación con error= / error_text; ErrorDatos en el diálogo; SnackBar; catalogo_repo.listar para el Dropdown. Corregidos dos fallos que encontré yo: config.py usa ruta absoluta de SQLite (flet run creaba otra pokemon.db en .flet/storage/data) y la vista llama a self.update() tras guardar | Encontré dos fallos probando: el Dropdown de generación salía vacío y la tabla no se refrescaba al crear (había que cambiar de sección). Comprobé el alta (Raichu), la edición y el nombre repetido | Error de validación (lo detecta la vista antes de guardar) frente a error de BD (lo detecta el repositorio al guardar). La tabla se refresca con recargar() (vuelve a pedir los datos al repositorio) + update(); la actualización automática no actúa porque show_dialog/pop_dialog ya llamaron a update(). flet run cambia la carpeta de trabajo y las rutas relativas fallan | (commit) |
-| 2026-12-10 | Fase 4 · 4. Borrar | Prompt 4.4: (plantilla del cuaderno rellenada después, con ayuda de la IA) «Añade el borrado de Pokémon con un diálogo de confirmación modal (Cancelar o Borrar) y un SnackBar con el resultado al terminar. Después la tabla debe recargarse desde el repositorio y actualizarse al momento. Pídele que te explique el flujo completo desde que se pulsa la papelera hasta que se borra en la base de datos.» | components/dialogo_confirmar.py (confirmar(), modal, reutilizable), botón de borrar por fila, SnackBar con el resultado y columnas más juntas | Borré a Raichu y verifiqué que mi texto, el cual había aplicado a mano se había aplicado correctamente y se veía cuando borraba a un pokemon | Borrar siempre con confirmación; al borrar un Pokémon sus evoluciones quedan sin preevolución (SET NULL) | (commit) |
+Panel de administración de Pokémon · Bruno (noneabouttalk) y Álvaro (alvaromg34) · 2.º ASIR
+
+Registro de cada iteración con la IA: qué pedimos, qué generó, qué hicimos o corregimos nosotros y qué aprendimos.
+Cuando algo lo hizo la IA, se dice; cuando lo hizo uno de nosotros, se dice quién.
+
+**Cómo leerla:** primero el [resumen](#resumen); después, una sección por fase con un bloque por iteración;
+al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para estudiar) y los [pendientes](#pendientes).
+
+---
+
+## Resumen
+
+| Fecha | Iteración | Quién | Resultado | Commit |
+|---|---|---|---|---|
+| 30/11 | 0.1 Estructura inicial | Bruno | Proyecto, versiones fijadas y Hola mundo | a7ad8cd |
+| 30/11 | 0.2 Entorno virtual | Bruno | Python 3.14 + `.venv` con Flet 1.0.5 | a7ad8cd |
+| 30/11 | 0.3 Hola mundo | Bruno | App ejecutada y cambio a mano | 4cf67cc |
+| 30/11 | 0.4 Git y GitHub | Bruno | Repositorio compartido conectado | 6464d3e, fc1a04c |
+| 30/11 | 1.1 Requisitos | Bruno | `docs/requisitos.md` | b5f5846 |
+| 30/11 | 1.2 Modelo de datos | Bruno | Alternativa A elegida | c996968 |
+| 30/11 | 1.3 Estructura | Bruno | Árbol de carpetas aprobado | 7a1f03d |
+| 03/12 | 2.1 Tutor SQL → ORM | Bruno | Conceptos + E/R y relacional textual | 0736f92 |
+| 03/12 | 2.2 Conexión | Bruno | `config.py`, `.env`, `database.py` | 0736f92 |
+| 03/12 | 2.3 Modelos e inserción | Bruno | `models.py` y `probar_orm.py` | 0736f92 |
+| 03/12 | 2.4 Cambio a Pokémon | Bruno | Modelo adaptado de Digimon a Pokémon | 0736f92 |
+| 03/12 | 2.5 Consultas | Bruno | Consultas, UPDATE, DELETE y experimentos | 0736f92 |
+| 03/12 | 3.1 Esqueleto de la interfaz | Álvaro | Navegación y 3 vistas vacías (con un fallo) | 224b4bc, a2d4a37 |
+| 03/12 | 3.2 Revisión de la fase 3 | Bruno | Corregido borrado de catálogos en uso | d30f06b |
+| 04/12 | 3.3 Prueba asistida con ventana | Álvaro | Detectado el error de la barra lateral | sin commit |
+| 10/12 | 3.4 Prueba con ventana y corrección | Bruno | Barra lateral corregida (`super().init()`) | 89f741b |
+| 10/12 | 4.1 Repositorio | Bruno | `pokemon_repo.py` + pruebas | 89f741b |
+| 10/12 | 4.2 Listado | Bruno | DataTable + datos iniciales (seed) | 89f741b |
+| 10/12 | 4.3 Crear y editar | Bruno | Formulario + 2 fallos corregidos | 234caa7 |
+| 10/12 | 4.4 Borrar | Bruno | Borrado con confirmación | 234caa7 |
+
+---
+
+## Fase 0 · Preparación
+
+### 0.1 Estructura inicial · 30/11 · Bruno · `a7ad8cd`
+- **Qué pedí:** leer el enunciado, la guía y el cuaderno de la fase 0, y preparar el proyecto con Flet 1.0, Python 3.14 y SQLAlchemy 2.x.
+- **Qué hizo la IA:** `.gitignore`, `requirements.txt` con versiones fijadas (flet[all] 1.0.5, SQLAlchemy 2.1.9, python-dotenv 1.2.4), `main.py` con un Hola mundo (`ft.run`), `CONTEXTO.md`, `BITACORA.md` y `PROMPT_ARRANQUE.md` adaptados a Flet 1.0.
+- **Qué hice yo:** decidí usar Flet 1.0 en lugar de 0.86 y escribir sin anotaciones de tipo (salvo `Mapped` en los modelos).
+- **Qué aprendí:** diferencias entre Flet 0.86 y 1.0 (`ft.run`, `ft.Button`, `ft.Colors`). En SQLAlchemy 2.0, las anotaciones `Mapped` definen las columnas y por eso son obligatorias.
+
+### 0.2 Entorno virtual · 30/11 · Bruno · `a7ad8cd`
+- **Qué pedí:** cómo crear el entorno si el Mac solo tiene Python 3.9.6.
+- **Qué hizo la IA:** los pasos para instalar Python 3.14 junto al del sistema y crear el venv con `python3.14`.
+- **Qué hice yo:** instalé Python 3.14.10 con Homebrew. Al copiar un comando con comentario se crearon 6 entornos (`#`, `←`, `no`…): borré los sobrantes y dejé solo `.venv`. Comprobé con `pip show` que dentro están flet 1.0.5 y SQLAlchemy 2.1.9.
+- **Qué aprendí:** Flet 1.0 necesita Python 3.10 o superior y el Python del sistema no se toca. En zsh, `#` no es un comentario en la terminal.
+
+### 0.3 Hola mundo · 30/11 · Bruno · `4cf67cc`
+- **Qué pedí:** ejecutar el Hola mundo y comprobarlo.
+- **Qué hizo la IA:** el comando `flet run main.py` y qué se tenía que ver.
+- **Qué hice yo:** cambio a mano en `main.py`: el título de la ventana con nuestros nombres y «Hola mundo» en rojo (`color=ft.Colors.RED`).
+- **Qué aprendí:** `flet run` crea la carpeta `.flet/`, que se ignora sola. Si no guardas el archivo (Cmd+S), `git diff` no ve el cambio.
+
+### 0.4 Git y GitHub · 30/11 · Bruno · `6464d3e`, `fc1a04c`
+- **Qué pedí:** conectar el proyecto al repositorio compartido `alvaromg34/App_Flet`.
+- **Qué hizo la IA:** los comandos del primer commit, el remoto, `pull --allow-unrelated-histories`, el borrado del README y el push.
+- **Qué hice yo:** decidimos un repositorio compartido y público (el profesor lo autoriza). El `pull` falló por ramas divergentes: configuré `git config pull.rebase false` y lo repetí.
+- **Qué aprendí:** unir dos historiales sin commits comunes, la diferencia entre merge y rebase, y por qué no se fuerza el push en un repositorio compartido.
+
+---
+
+## Fase 1 · Diseño con la IA
+
+### 1.1 Requisitos · 30/11 · Bruno · `b5f5846`
+- **Qué pedí:** prompt 1.1, preguntas para definir los requisitos y una lista numerada.
+- **Qué hizo la IA:** 5 preguntas, la aclaración especie/ejemplar, opciones para los movimientos y una propuesta de listado. Lista en `docs/requisitos.md`.
+- **Qué hice yo:** decidimos que cada fila es una especie, qué catálogos hay, el listado, los filtros, el orden, 10 por página y no borrar catálogos en uso. Quise que cada usuario tuviera su propio ejemplar: patrón especie + ejemplar (la tabla de ejemplares es del segundo proyecto).
+- **Qué aprendí:** la diferencia entre modelar especies y ejemplares, y cuándo una relación es N:M.
+
+### 1.2 Modelo de datos · 30/11 · Bruno · `c996968`
+- **Qué pedí:** prompt 1.2, dos alternativas de modelo relacional en Mermaid con ventajas y desventajas.
+- **Qué hizo la IA:** alternativa A (una tabla por catálogo) y B (catálogo genérico), más la parte de ejemplares y equipos del segundo proyecto (`docs/modelo_alternativas.md`).
+- **Qué hice yo:** elegimos la A y confirmamos que un administrador no puede borrarse a sí mismo.
+- **Qué aprendí:** por qué una N:M necesita tabla intermedia, `RESTRICT` para no borrar catálogos en uso y `UNIQUE` para no repetir especie en un equipo.
+
+### 1.3 Estructura · 30/11 · Bruno · `7a1f03d`
+- **Qué pedí:** prompt 1.3, una estructura de carpetas que separe modelos, repositorios, pantallas y componentes.
+- **Qué hizo la IA:** un árbol por capas (`app/database`, `models`, `repositories`, `services`, `views`, `components`, más `scripts`, `data` y `tests`) con el motivo de cada carpeta.
+- **Qué hice yo:** aprobamos el árbol y elegimos un solo `catalogo_repo.py` y `models.py` en un archivo. Cambio a mano: el apartado «Explicado con nuestras palabras» de `docs/modelo_datos.md`.
+- **Qué aprendí:** la diferencia entre repositorio (lee y guarda) y servicio (decide), y por qué las pantallas no hacen consultas.
+
+---
+
+## Fase 2 · ORM y SQLite por consola
+
+### 2.1 Tutor SQL → ORM · 03/12 · Bruno · `0736f92`
+- **Qué pedí:** prompt 2.1, explicar Engine, Session, modelo, relationship y commit comparándolos con SQL (ejemplo alumno/curso).
+- **Qué hizo la IA:** una tabla de equivalencias, un ejemplo completo con el SQL de cada línea y 3 preguntas.
+- **Qué hice yo:** respondí las preguntas y pedí añadir a `modelo_datos.md` el E/R conceptual y el relacional en notación textual, para revisarlos yo.
+- **Qué aprendí:** el engine se crea una vez y hay una session por operación. Sin commit, al cerrar el `with` hay ROLLBACK. Con carga perezosa, `bruno.curso` lanza un segundo SELECT, y por eso salta `DetachedInstanceError` si la sesión está cerrada.
+
+### 2.2 Conexión · 03/12 · Bruno · `0736f92`
+- **Qué pedí:** prompt 2.2 (parte), `config`, `.env` y `database.py` con engine, PRAGMA de FK y sesiones.
+- **Qué hizo la IA:** `config.py`, `.env`, `.env.example`, `app/database.py` y `scripts/comprobar_conexion.py`.
+- **Qué hice yo:** lo ejecuté desde `scripts/` y falló (`No module named 'app'`). Se detectó que un paquete externo llamado «config» tapaba al nuestro: movimos `config.py` a `app/` y el `.env` se carga con ruta explícita.
+- **Qué aprendí:** hay que ejecutar siempre desde la raíz con `python -m`. SQLite no aplica las FK si no se activa el PRAGMA en cada conexión. Los nombres de módulos pueden chocar.
+
+### 2.3 Modelos e inserción · 03/12 · Bruno · `0736f92`
+- **Qué pedí:** prompt 2.2, los modelos de la sección 5 de CONTEXTO y un script que cree las tablas e inserte datos.
+- **Qué hizo la IA:** `app/models.py` y `scripts/probar_orm.py`, con su propia base de datos de prueba; comprobó RESTRICT y CASCADE.
+- **Qué hice yo:** ejecuté el script y comparé los `CREATE TABLE` con mi relacional textual.
+- **Qué aprendí:** `Table()` para las N:M, la diferencia entre FK y relationship, y `passive_deletes` para que decida la base de datos.
+
+### 2.4 Cambio a Pokémon · 03/12 · Bruno · `0736f92`
+- **Qué pedí:** pasar de Digimon a Pokémon adaptando las relaciones (el profesor lo autoriza).
+- **Qué hizo la IA:** una propuesta de equivalencias, y adaptó los modelos, el script, los requisitos, el E/R, el relacional y CONTEXTO.
+- **Qué hice yo:** decidimos tipo N:M (máximo 2), generación en lugar de nivel y quitar familia. El nivel que sube es del ejemplar; la especie guarda a qué nivel evoluciona. Adapté con mis palabras el apartado de `modelo_datos.md`, partiendo de un ejemplo de la IA.
+- **Qué aprendí:** autorrelación (FK a la misma tabla, `remote_side`). El ORM ordena los INSERT por dependencias, así que no hay que suponer los id.
+
+### 2.5 Consultas · 03/12 · Bruno · `0736f92`
+- **Qué pedí:** prompt 2.3, listar, buscar, filtrar con JOIN, actualizar y borrar, comparando con el SQL a mano.
+- **Qué hizo la IA:** las secciones 4 a 7 de `probar_orm.py`: consultas, UPDATE, DELETE y experimentos (RESTRICT, commit olvidado, `DetachedInstanceError`). Comparación guardada en `docs/fase2_sql_generado.md`.
+- **Qué hice yo:** comparé cada «SQL a mano» con el echo.
+- **Qué aprendí:** `ilike` genera `lower(...) LIKE lower(?)`. Un JOIN N:M pasa por la tabla intermedia. LIMIT/OFFSET sirven para paginar. Flush no es commit: Bulbasaur se ve dentro de la sesión pero no se guarda.
+
+---
+
+## Fase 3 · Esqueleto de la interfaz
+
+### 3.1 Esqueleto de la interfaz · 03/12 · Álvaro · `224b4bc`, `a2d4a37`
+- **Qué pedí:** aporté el ZIP del cuaderno y pedí adaptar el esqueleto a tres secciones (Pokémon, Catálogos y Usuarios). Después avisé de que había errores y pedí guardar el avance.
+- **Qué hizo la IA:** creó `AplicacionPrincipal`, la `NavigationRail` y tres vistas vacías, simplificó `main.py` y preparó el `.venv`. Guardó el commit del avance.
+- **Qué hice yo:** pedí ayuda para construir el esqueleto y conservar el avance, pero no aporté el mensaje del error en ese momento. Mi cambio a mano y mi explicación sin consultar están pendientes (ver [pendientes](#pendientes)).
+- **Qué aprendí:** guardar un commit no valida la interfaz. Tengo que poder explicar yo la navegación y la actualización de la pantalla.
+
+### 3.2 Revisión de la fase 3 · 03/12 · Bruno · `d30f06b`
+- **Qué pedí:** revisar la fase 3 de Álvaro contra el cuaderno.
+- **Qué hizo la IA:** revisó ejecutando el código (la navegación funcionaba en pruebas sin ventana) y reprodujo un fallo de la fase 2 que había detectado la IA de Álvaro: con la lista cargada se podía borrar un tipo o movimiento en uso.
+- **Qué hice yo:** decidí aplicar `viewonly=True` en `Tipo.pokemons` y `Movimiento.pokemons` (probado con los experimentos a2 y d), exigir al menos 1 movimiento por Pokémon y eliminar `PLAN.md`.
+- **Qué aprendí:** un RESTRICT probado en un solo caso no está comprobado. `viewonly` hace que el ORM no toque la tabla intermedia desde el catálogo.
+
+### 3.3 Prueba asistida con ventana · 04/12 · Álvaro · sin commit
+- **Qué pedí:** compartí la revisión de Bruno y pedí actualizar Git, probar la app con ventana y completar la documentación. También pedí cambiar el texto de la vista Pokémon y ayuda con el prompt 3.1 y las preguntas.
+- **Qué hizo la IA:** `git pull --ff-only`, fijó `user.name` a `alvaromg34`, abrió `main.py` con el `.venv` (Windows) y vio que la barra lateral mostraba «Error displaying NavigationRail: height is unbounded» (también maximizando). Cambió el texto de `PokemonView` (cambio no subido; la vista se rehízo en la fase 4) y redactó un borrador del prompt 3.1 y de las respuestas.
+- **Qué hice yo:** solicité estas comprobaciones y cambios a la IA; no los presento como una prueba ni un cambio hechos por mí.
+- **Qué aprendí:** un error de dibujo no se ve instanciando los controles sin ventana. Un error visible en la ventana no tiene por qué producir un traceback de Python.
+
+### 3.4 Prueba con ventana y corrección · 10/12 · Bruno · `89f741b`
+- **Qué pedí:** ejecuté la app, la barra lateral no aparecía («NavigationRail: height is unbounded») y pedí encontrar la causa.
+- **Qué hizo la IA:** el diagnóstico: los `init()` de los componentes no llamaban a `super().init()`, así que `Column`/`Row` perdían la marca interna `host_expanded`, `expand` no funcionaba y la barra recibía una altura infinita. Añadió `super().init()` en los 5 componentes.
+- **Qué hice yo:** probé con ventana, vi el error y confirmé que, tras la corrección, la barra aparece y navega entre las 3 secciones. Cambio a mano: el subtítulo de `principal.py` («Administración de Pokémons»).
+- **Qué aprendí:** un componente que hereda de un control de Flet debe llamar a `super().init()`.
+
+**Borrador del prompt 3.1 (redactado por la IA de Álvaro, pendiente de contrastar con el cuaderno):**
+> Estoy desarrollando con Bruno un panel de administración de Pokémon en Python 3.14 y Flet 1.0.5. Crea el esqueleto de la interfaz con tres secciones: Pokémon, Catálogos y Usuarios. Usa NavigationRail con on_change y selected_index para seleccionar la vista y un Container cuya propiedad content se sustituya al navegar, sin acumular pantallas. Separa PokemonView, CatalogosView y UsuariosView en app/views, BarraNavegacion en app/components y la composición en app/principal.py. Deja main.py para configurar la ventana y arrancar con ft.run(main). Usa clases con @ft.control e init(), nombres en español y ninguna consulta a SQLAlchemy desde las vistas. No implementes todavía CRUD ni login.
+
+---
+
+## Fase 4 · CRUD de Pokémon
+
+> Por falta de tiempo pedimos el código paso a paso sin usar antes las plantillas del cuaderno. Los prompts que aparecen son esas plantillas **rellenadas después, con ayuda de la IA**.
+
+### 4.1 Repositorio · 10/12 · Bruno · `89f741b`
+- **Qué pedí:** seguir con la fase 4 con las decisiones recomendadas. Prompt 4.1 (rellenado después):
+  > Crea app/repositories/pokemon_repo.py con funciones para listar, obtener, crear, actualizar y borrar Pokémon usando SQLAlchemy 2.1.9 en estilo 2.0 (select(), Mapped, mapped_column) y una sesión por operación (with SessionLocal() as session), devolviendo los objetos con sus relaciones ya cargadas. Restricción de capas: las vistas no importan SQLAlchemy ni los modelos, solo el repositorio. Incluye manejo de errores (nombre repetido e IntegrityError traducidos a una excepción ErrorDatos con un mensaje para el usuario) y docstrings en español. Dime cómo probarlo con un script de consola sobre una base de datos de prueba.
+- **Qué hizo la IA:** `app/repositories/pokemon_repo.py` (listar, obtener, crear, actualizar y borrar), `errores.py` (`ErrorDatos`) y `scripts/probar_repo.py` con 8 comprobaciones, incluidos los casos de error.
+- **Qué hice yo:** acepté las decisiones: Dropdown de generación con datos iniciales, objetos con relaciones precargadas, validación en la vista y errores de base de datos en el repositorio.
+- **Qué aprendí:** el patrón repositorio. `selectinload` evita una consulta por fila.
+
+### 4.2 Listado · 10/12 · Bruno · `89f741b`
+- **Qué pedí:** prompt 4.2 (rellenado después):
+  > Crea la vista de Pokémon con un ft.DataTable de Flet 1.0 que use solo pokemon_repo. Columnas: imagen, nombre, generación, tipos, ataque, defensa y shiny. Estructura actual del proyecto: sección 4 de CONTEXTO.md, app/principal.py y app/views/pokemon_view.py. Dime qué comprobación debo hacer y qué debería ver (la tabla con los Pokémon cargados con un seed que no duplique datos).
+- **Qué hizo la IA:** `PokemonView` con DataTable que usa solo `pokemon_repo.listar()`, `seed_service.py` con `scripts/seed.py` (idempotente) y `main.py` creando las tablas al arrancar.
+- **Qué hice yo:** ejecuté el seed dos veces (sin duplicar) y comprobé la tabla con los 7 Pokémon en la ventana.
+- **Qué aprendí:** idempotente significa que se puede ejecutar varias veces con el mismo resultado; aquí se consigue buscando por nombre antes de crear.
+
+### 4.3 Crear y editar · 10/12 · Bruno · `234caa7`
+- **Qué pedí:** prompt 4.3 (rellenado después):
+  > Añade un formulario de alta y edición de Pokémon en un ft.AlertDialog que se muestre con page.show_dialog (Flet 1.0, no page.open) con validación de nombre (obligatorio), ataque y defensa (enteros entre 1 y 255), generación (obligatoria) e imagen (URL opcional), mostrando el error debajo de cada campo con la propiedad error (error_text en el Dropdown) y los errores de base de datos dentro del diálogo. Reutiliza el mismo formulario para crear y para editar.
+- **Qué hizo la IA:** `FormularioPokemon` para alta y edición, validación por campo, `ErrorDatos` dentro del diálogo, SnackBar de éxito y `catalogo_repo.listar` para el Dropdown. Corrigió los dos fallos que encontré yo: ruta absoluta de SQLite en `config.py` y `self.update()` tras guardar.
+- **Qué hice yo:** encontré dos fallos probando. El Dropdown de generación salía vacío (`flet run` usaba otra `pokemon.db`) y la tabla no se refrescaba al crear (había que cambiar de sección). Comprobé el alta (Raichu), la edición y el nombre repetido.
+- **Qué aprendí:** `flet run` cambia la carpeta de trabajo y las rutas relativas fallan. La actualización automática de Flet 1.0 no actúa si en el evento ya se llamó a `update()`.
+
+### 4.4 Borrar · 10/12 · Bruno · `234caa7`
+- **Qué pedí:** prompt 4.4 (rellenado después):
+  > Añade el borrado de Pokémon con un diálogo de confirmación modal (Cancelar o Borrar) y un SnackBar con el resultado al terminar. Después la tabla debe recargarse desde el repositorio y actualizarse al momento. Pídele que te explique el flujo completo desde que se pulsa la papelera hasta que se borra en la base de datos.
+- **Qué hizo la IA:** `components/dialogo_confirmar.py` (`confirmar()`, modal y reutilizable), el botón de borrar por fila, el SnackBar con el resultado y columnas más juntas.
+- **Qué hice yo:** cambio a mano en los textos del borrado («Borrar Pokémon Definitivamente» y «El Pokémon … ha sido borrado.»). Borré a Raichu con la ventana y comprobé la confirmación, mi texto, la tabla actualizada y el aviso.
+- **Qué aprendí:** borrar siempre con confirmación. Al borrar un Pokémon, sus evoluciones quedan sin preevolución (SET NULL).
+
+---
+
+## Preguntas de los cuadernos
+
+Respuestas corregidas, para estudiar. Las de las fases 0 a 4 las respondió Bruno y se corrigieron con la IA. Álvaro tiene pendiente responder sin consultar las de la fase 3.
+
+**Fase 0**
+- *¿Qué versión de Flet tengo y cuál declaro a la IA?* Flet 1.0.5, y a la IA le digo «Flet 1.0 (1.0.5)». Tienen que coincidir porque la IA escribe código para la versión que le dices.
+- *¿Por qué fijo las versiones en requirements.txt?* Para que el entorno sea reproducible: todos instalamos exactamente las mismas versiones de todos los paquetes.
+
+**Fase 1**
+- *¿Por qué la alternativa A?* La base de datos garantiza las reglas (una sola generación, no borrar catálogos en uso) y cada catálogo puede tener campos propios. La B es el antipatrón «una tabla para todo».
+- *¿Qué cardinalidad tiene cada relación?* Generación–Pokémon 1:N (FK en `pokemon`). Pokémon–Tipo y Pokémon–Movimiento N:M (tabla intermedia, porque una columna solo guarda un valor). Evolución: 1:N reflexiva.
+- *¿Por qué las pantallas no hacen consultas?* Para cambiar de base de datos sin tocar la interfaz, reutilizar las consultas y probarlas sin ventana.
+
+**Fase 2**
+- *¿Engine frente a session?* El engine es la conexión (dónde está la base de datos) y se crea una vez. La session es una transacción y se abre una por operación.
+- *¿Qué pasa si olvido el commit?* Al cerrar la sesión hay ROLLBACK y no se guarda nada. El flush envía el SQL dentro de la transacción; el commit lo hace definitivo.
+- *¿Qué SQL genera cada operación?* Ver `docs/fase2_sql_generado.md`.
+
+**Fase 3**
+- *¿Qué evento se dispara al cambiar de sección y qué propiedad cambia el contenido?* `on_change` de la NavigationRail. Se cambia `area_contenido.content` según `selected_index`.
+- *¿Por qué hace falta update()?* Envía a la ventana los cambios. Flet 1.0 lo hace solo al terminar el evento, salvo que ya se haya llamado a `update()` en ese evento. Sirve también para mostrar algo antes de que termine (por ejemplo, «Importando…»).
+
+**Fase 4**
+- *¿Por qué la pantalla no usa select()?* Las consultas solo están en el repositorio (separación en capas). «Vista» aquí es la pantalla de Flet, no un `CREATE VIEW` de SQL.
+- *¿Cómo se refresca la tabla tras crear, editar o borrar?* `recargar()` vuelve a pedir los datos al repositorio y `self.update()` los envía. Es imprescindible porque `show_dialog`/`pop_dialog` ya llamaron a `update()` y no hay actualización automática.
+- *¿Qué pasa si dos Pokémon tienen el mismo nombre?* El repositorio lo comprueba antes de guardar y lanza `ErrorDatos`. El formulario lo muestra en rojo sin cerrarse. La base de datos tiene `UNIQUE` como red de seguridad.
+- *¿Error de validación o error de base de datos?* El de validación lo detecta la pantalla antes de guardar (campo vacío, número fuera de rango). El de base de datos lo detecta el repositorio al guardar (nombre repetido, FK inexistente).
+
+---
+
+## Pendientes
+
+- **Álvaro, fase 3:** hacer y describir un cambio a mano propio, responder sin consultar las dos preguntas de la fase 3 y contrastar el borrador del prompt 3.1 con el cuaderno (`flet_ia_alumnos/cuadernos/cuaderno_fase03_esqueleto_de_la_interfaz.docx`).

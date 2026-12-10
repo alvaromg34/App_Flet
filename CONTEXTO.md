@@ -6,7 +6,7 @@
 - Objetivo: CRUD de Pokémon con búsqueda y login, con base de datos y ORM
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
-- Fase actual: Fase 4 - CRUD de Pokémon (pasos 1 a 4 hechos: repositorio, listado, alta/edición y borrado; falta el cierre). Fase 3 cerrada (comprobada con ventana el 2026-12-10)
+- Fase actual: Fase 5 - Catálogos, relaciones y datos iniciales (por empezar). Fases 0-4 cerradas; la parte personal de Álvaro de la fase 3 sigue pendiente
 - Última actualización: 2026-12-03
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
@@ -189,7 +189,6 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Error de la fase 3 resuelto (2026-12-10): con ventana, la barra lateral mostraba «Error displaying NavigationRail: height is unbounded». Causa: los init() de los componentes no llamaban a super().init(), y Column/Row perdían la marca interna host_expanded, así que expand no funcionaba. Corregido en los 5 componentes; pendiente confirmarlo con ventana.
 
 ## 9. Siguiente tarea
-- Cerrar la fase 4: comprobar con ventana el borrado, cambio a mano, responder las 3 preguntas del cuaderno (por qué la vista no usa select(), cómo se refresca la tabla, qué pasa con dos Pokémon del mismo nombre), rellenar los huecos de la bitácora y commit.
 - Después: Fase 5 - Catálogos (CRUD de generación, tipo y movimiento con el mismo patrón), Dropdown/selección de tipos (1-2) y movimientos (mín. 1) y evolución en el formulario de Pokémon, y botón «Inicializar datos» que llama a seed_service.inicializar_datos(). Trabajar en una rama (Anexo C, sección 10).
 
 ## 10. Código de referencia
