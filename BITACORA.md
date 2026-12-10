@@ -14,6 +14,61 @@
 | 2026-12-03 | Fase 2 · 3-4. Modelos e inserción | Prompt 2.2: modelos de la sección 5 y script que cree las tablas e inserte | app/models.py y scripts/probar_orm.py (BD de prueba aparte); comprobado RESTRICT/CASCADE | Ejecuté el script y comparé los CREATE TABLE con mi relacional textual | Table() para las N:M; FK frente a relationship; passive_deletes para que decida la BD | 0736f92 |
 | 2026-12-03 | Fase 2 · Cambio a Pokémon | Pasar de Digimon a Pokémon adaptando las relaciones | Propuesta de equivalencias; modelos, script, requisitos, E/R, relacional y CONTEXTO adaptados | Decidimos: tipo N:M (máx. 2), generación en lugar de nivel, quitar familia; el nivel que sube es del ejemplar y la especie guarda a qué nivel evoluciona | Autorrelación (FK a la misma tabla, remote_side); el ORM ordena los INSERT por dependencias, así que no hay que suponer los id | 0736f92 |
 | 2026-12-03 | Fase 2 · 5. Consultas | Prompt 2.3: listar, buscar, filtrar con JOIN, actualizar y borrar comparando con el SQL a mano | Secciones 4-7 de probar_orm.py: consultas, UPDATE, DELETE y experimentos (RESTRICT, commit olvidado, DetachedInstanceError) | Comparé cada «SQL a mano» con el echo | ilike → lower(...) LIKE lower(?); JOIN N:M pasa por la tabla intermedia; LIMIT/OFFSET = paginación; flush ≠ commit (Bulbasaur se ve dentro de la sesión pero no se guarda) | 0736f92 |
-| 2026-12-03 | Fase 3 · Esqueleto y revisión del cuaderno | Aporté flet_ia_alumnos.zip y pedí ajustar lo necesario para la fase 3 | Contrastó enunciado y cuadernos; actualizó PLAN.md; creó AplicacionPrincipal, NavigationRail y tres vistas vacías en archivos separados; simplificó main.py; preparó .venv con las versiones fijadas | Pendiente: cambio manual del alumno y comprobación visual. No se atribuyen al alumno los cambios generados por la IA | Pendiente de responder por el alumno: evento on_change, selected_index, Container.content y update(). La IA verificó versiones, sintaxis y construcción; la inspección visual no se pudo completar. Flet 1.0 también dispone de actualización automática | Pendiente |
-| 2026-12-03 | Fase 3 · Punto de guardado | Indiqué que todavía hay errores y pedí guardar el avance para corregirlos más adelante | Registró el estado pendiente y preparó el commit del esqueleto y su documentación | Confirmé que hay errores; pendiente aportar los detalles y corregirlos | La fase 3 sigue abierta; el commit no implica validación funcional | Commit de avance: «Fase 3: guardar esqueleto con errores pendientes» (incluye la fila anterior; consultar git log) |
+| 2026-12-03 | Fase 3 · Esqueleto y revisión del cuaderno (Álvaro) | Aporté flet_ia_alumnos.zip y pedí ajustar lo necesario para la fase 3 | Contrastó enunciado y cuadernos; creó AplicacionPrincipal, NavigationRail y tres vistas vacías; simplificó main.py y preparó .venv | Pedí ayuda para construir el esqueleto. Mi cambio personal y mi explicación sin consultar todavía no están acreditados | Necesito explicar por mí mismo la navegación y la actualización de la interfaz; las comprobaciones de construcción las hizo la IA | a2d4a37 |
+| 2026-12-03 | Fase 3 · Punto de guardado (Álvaro) | Indiqué que todavía había errores y pedí guardar el avance | Registró el estado y preparó el commit | Pedí conservar el avance, pero no aporté el mensaje del error en ese momento | No puedo considerar validada la interfaz solo porque se guarde un commit; la prueba con ventana del 2026-12-04 identifica un fallo concreto | a2d4a37 |
 | 2026-12-03 | Fase 3 · Revisión (Bruno) | Revisar la fase 3 de Álvaro contra el cuaderno | Revisión ejecutando el código: la navegación funciona y cumple el cuaderno; faltan cambio a mano, preguntas y prompt 3.1 de Álvaro. Reproducido un fallo de la fase 2 detectado por la IA de Álvaro: con la lista cargada se podía borrar un tipo o movimiento en uso | Decidí: aplicar viewonly=True en Tipo/Movimiento.pokemons (probado, nuevos experimentos a2 y d), mínimo 1 movimiento por Pokémon y eliminar PLAN.md | Un RESTRICT que solo se prueba en un caso no está comprobado; viewonly hace que el ORM no toque la tabla intermedia desde el catálogo. En Flet 1.0 hay actualización automática al acabar un evento | d30f06b |
+| 2026-12-04 | Fase 3 · Comprobación asistida (Álvaro) | Compartí la revisión y pedí actualizar Git, probar la ventana y completar la documentación | Ejecutó git pull --ff-only (ya actualizado), fijó user.name local a alvaromg34, abrió main.py con .venv y detectó el error de altura de NavigationRail; probó maximizar y cerró la app (código de salida 0, sin salida en consola) | Solicité estas comprobaciones a la IA; no las presento como una prueba manual realizada por mí | La prueba gráfica queda bloqueada para navegar: la barra muestra «Error displaying NavigationRail: height is unbounded». No basta con instanciar los controles sin ventana | Sin commit nuevo |
+| 2026-12-04 | Fase 3 · Texto de vista y preparación (Álvaro) | Pedí un cambio pequeño en una vista y ayuda con el prompt y las preguntas | Cambió el texto de PokemonView a «Catálogo de especies Pokémon · Listado disponible en la fase 4.» y preparó el borrador de prompt y las explicaciones de abajo | He solicitado este cambio a la IA; aún tengo que hacer mi propio cambio a mano y responder sin consultar para demostrar mi parte | El cambio de texto es de la IA, no demuestra mi edición manual. Falta el cuaderno original para rellenar exactamente sus corchetes | Sin commit nuevo |
+
+## Fase 3 · (Álvaro)
+
+- Aporté el ZIP del cuaderno y pedí adaptar el esqueleto de la aplicación a las tres secciones: Pokémon, Catálogos y Usuarios.
+- Avisé de que todavía había errores y pedí guardar el avance.
+- Compartí la revisión de Bruno y pedí actualizar Git y comprobar la aplicación con ventana. La prueba la ejecutó la IA y detectó el error de altura de `NavigationRail`.
+- Pedí cambiar el texto de la vista Pokémon a «Catálogo de especies Pokémon · Listado disponible en la fase 4.»; la edición la hizo la IA siguiendo mi petición.
+- Pedí ayuda para preparar el prompt 3.1 y las explicaciones sobre la navegación y `update()`.
+
+**Mi comprobación personal con ventana y mi cambio a mano:** pendientes de describir. La comprobación asistida y el cambio de texto anteriores quedan registrados por separado.
+
+Las dos respuestas sobre esta fase están en el apartado siguiente, como material preparado con ayuda de IA.
+
+## Fase 3 · Preparación asistida del prompt 3.1
+
+**Borrador de la IA, no transcripción del cuaderno:** el cuaderno/ZIP no está en este repositorio. Hay que contrastar este texto con el prompt original antes de dar sus huecos por completados.
+
+> Estoy desarrollando con Bruno un panel de administración de Pokémon en Python 3.14 y Flet 1.0.5. Crea el esqueleto de la interfaz con tres secciones: Pokémon, Catálogos y Usuarios. Usa NavigationRail con on_change y selected_index para seleccionar la vista y un Container cuya propiedad content se sustituya al navegar, sin acumular pantallas. Separa PokemonView, CatalogosView y UsuariosView en app/views, BarraNavegacion en app/components y la composición en app/principal.py. Deja main.py para configurar la ventana y arrancar con ft.run(main). Usa clases con @ft.control e init(), nombres en español y ninguna consulta a SQLAlchemy desde las vistas. No implementes todavía CRUD ni login. Asegura que la barra recibe una altura acotada al redimensionar. Explica la actualización automática de Flet 1.0 al finalizar cada evento y cuándo tiene sentido llamar explícitamente a update().
+
+## Preguntas · Explicación de la IA para estudiar
+
+Respuestas preparadas con ayuda de IA; queda pendiente mi explicación sin consultar:
+
+1. Al cambiar la selección se dispara `NavigationRail.on_change`. `evento.control.selected_index` indica la sección elegida. Se cambia `area_contenido.content` para mostrar la vista correspondiente; el índice no sustituye por sí solo el contenido.
+2. `update()` envía los cambios de los controles al cliente para reflejarlos en pantalla. Flet 1.0 actualiza automáticamente al terminar un evento, por lo que la llamada explícita al final de este manejador normalmente es redundante. Puede ser útil para mostrar un estado intermedio antes de que termine el evento.
+
+## Incidencia gráfica reproducida por la IA · 2026-12-04
+
+- Comando: `.\.venv\Scripts\python.exe main.py`.
+- La interfaz muestra: `Error displaying NavigationRail: height is unbounded.`
+- Indicación del cliente: `Either set a fixed "height" or nest NavigationRail inside expanded control or control with a fixed height.`
+- El error persiste tras maximizar. No se pudo repetir la navegación porque la barra no se renderiza.
+- Cierre con Alt+F4: proceso terminado con código 0 y sin mensajes en consola. Un error visible del cliente no tiene por qué producir un traceback de Python.
+- El cambio posterior de texto no corrige esta incidencia ni se ha verificado en una nueva ejecución.
+
+## Fase 4 · Paso 1: repositorio de datos (Álvaro)
+
+Yo, Álvaro, compartí la lista de pendientes de Claude y pedí organizar en la bitácora mi parte de este paso. Todavía falta concretar qué cambio hice en el repositorio y qué resultado obtuve al probarlo.
+
+- **Prompt 4.1:** pendiente de incorporar el texto que utilicé; no aparece en esta copia ni en el mensaje compartido.
+- **Prueba de terminal:** Claude indica ejecutar `python -m scripts.probar_repo` y obtener 8 OK. No consta aquí su ejecución ni se ha localizado el script en esta copia, por lo que ese resultado queda pendiente de confirmar.
+
+### Preguntas del paso 1 · Respuestas preparadas con ayuda de IA
+
+1. **¿Por qué `crear()` vuelve a leer con `obtener()`?** En un repositorio que sigue este patrón, se guarda primero el registro y después se recupera mediante la consulta de `obtener()` para devolverlo con los datos y las relaciones que carga esa consulta. Así no se depende de relaciones pendientes de cargar en el objeto de la sesión de creación. Esta explicación debe contrastarse con el código concreto del repositorio, que no está en esta copia.
+2. **¿Qué diferencia hay entre un error de validación y un error de base de datos?** La validación comprueba las reglas de los datos, por ejemplo, que el nombre no esté vacío o que un Pokémon tenga uno o dos tipos. Un error de base de datos se produce al consultar o guardar, por ejemplo, al incumplir una restricción UNIQUE o una clave foránea. Una misma regla puede validarse antes de guardar y estar también protegida por la base de datos.
+
+## Fase 4 · Paso 2: prompt 4.2 y comprobaciones (Álvaro)
+
+Pedí incluir el prompt 4.2 y mis comprobaciones en su apartado correspondiente. Falta aportar el prompt utilizado y describir lo que probé personalmente.
+
+- **Prompt 4.2:** pendiente de incorporar el prompt realmente utilizado. La plantilla que menciona Claude no está incluida en el mensaje compartido.
+- **Lo que he comprobado:** pendiente de concretar las pruebas personales y sus resultados; no se ha aportado información que permita dar este paso por comprobado.

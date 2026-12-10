@@ -12,6 +12,6 @@ class PokemonView(ft.Column):
         self.expand = True
         self.scroll = ft.ScrollMode.AUTO
         self.controls = [
-            ft.Text("Pokémon", size=28, weight=ft.FontWeight.BOLD),
-            ft.Text("Aquí aparecerá el listado de Pokémon."),
+            ft.Text("", size=28, weight=ft.FontWeight.BOLD),
+            ft.Text("Catálogo de especies Pokémon · Listado disponible en la fase 4."),
         ]

@@ -7,7 +7,7 @@
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
 - Fase actual: Fase 3 - Esqueleto de la interfaz (código hecho y revisado; falta la parte personal de Álvaro y el cierre)
-- Última actualización: 2026-12-03
+- Última actualización: 2026-12-04
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
 - Python: 3.14.10 (Mac, Homebrew, registrado anteriormente) / 3.14.6 (Windows, verificado el 2026-12-03)
@@ -159,9 +159,11 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Hecho: fases 0, 1 y 2 cerradas (commits 0736f92 y 48c8ea1). Fase 3: main.py mínimo, app/principal.py (AplicacionPrincipal), BarraNavegacion (NavigationRail) y tres vistas vacías (Pokémon, Catálogos, Usuarios), cada una en su archivo y clase.
 - Funciona (comprobado ejecutando, sin ventana): construcción de todos los componentes; sección inicial Pokémon; navegación 1-2-0-2 sin duplicar controles; propiedades e iconos existentes en Flet 1.0.5. Flet 1.0.5 tiene actualización automática al terminar cada evento (comprobado en el paquete).
 - Fase 2 revisada: borrar un tipo o movimiento en uso con su lista cargada se saltaba el RESTRICT → corregido con viewonly=True; borrar una preevolución deja sus evoluciones con evoluciona_de = NULL (comprobado).
-- Errores abiertos: ninguno conocido. El commit a2d4a37 hablaba de «errores pendientes» sin detallarlos; falta la prueba con ventana en Windows.
+- Error abierto reproducido con ventana en Windows por la IA el 2026-12-04: `Error displaying NavigationRail: height is unbounded.` La barra no se renderiza y bloquea la prueba de navegación. Persiste tras maximizar; cierre con código 0 sin salida en consola. Las comprobaciones anteriores sin ventana no validaban las restricciones de tamaño del cliente.
+- 2026-12-04: git pull --ff-only sin novedades; user.name local fijado a alvaromg34. La IA cambió el texto provisional de PokemonView y documentó su intervención en BITACORA.md. No se acredita como cambio manual del alumno. Borrador de prompt 3.1 preparado, a falta de disponer del cuaderno original para completar sus corchetes exactos.
 
 ## 9. Siguiente tarea
+- Corregir la altura no acotada de NavigationRail y repetir la prueba gráfica completa. Obtener el cuaderno original; el borrador y las respuestas de estudio de la bitácora no sustituyen la parte personal sin consultar.
 - Cerrar la fase 3 (parte de Álvaro): ejecutar la app con ventana (navegar varias veces, redimensionar y cerrar) e indicar si hay algún error real; escribir en la bitácora su prompt 3.1 rellenado; hacer y anotar un cambio a mano; responder sin mirar las dos preguntas del cuaderno (evento y propiedad que cambian la sección; para qué sirve update() teniendo en cuenta la actualización automática de Flet 1.0); reescribir en primera persona sus filas de la bitácora.
 - Después: Fase 4 - CRUD de Pokémon (pokemon_repo.py, listado y formulario con validaciones: 1-2 tipos, al menos 1 movimiento).
 
