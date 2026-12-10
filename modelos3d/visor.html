@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Visor 3D</title>
+  <style>
+    body { margin: 0; height: 100dvh; display: grid; grid-template-rows: auto 1fr;
+           background: #171922; color: #fafafa; font: 16px system-ui, sans-serif; }
+    header { padding: 1rem 1.5rem; }
+    h1 { margin: 0; font-size: 1.4rem; }
+    p { margin: .35rem 0 0; color: #ddd; }
+    main { min-height: 0; }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  </style>
+  <script type="importmap">
+    {"imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/"
+    }}
+  </script>
+</head>
+<body>
+  <header>
+    <h1 id="titulo">Visor 3D</h1>
+    <p id="estado" role="status">Cargando modelo…</p>
+  </header>
+  <main id="visor"></main>
+  <script type="module">
+    const parametros = new URLSearchParams(location.search);
+    const ruta = parametros.get("modelo");
+    const nombre = parametros.get("nombre");
+    const estado = document.querySelector("#estado");
+    const visor = document.querySelector("#visor");
+    if (nombre) document.querySelector("#titulo").textContent = nombre + " · 3D";
+
+    try {
+      const THREE = await import("three");
+      const { FBXLoader } = await import("three/addons/loaders/FBXLoader.js");
+      const { OrbitControls } = await import("three/addons/controls/OrbitControls.js");
+
+      const escena = new THREE.Scene();
+      escena.background = new THREE.Color(0x171922);
+      const camara = new THREE.PerspectiveCamera(42, 1, 0.01, 100);
+      const render = new THREE.WebGLRenderer({ antialias: true });
+      render.setPixelRatio(Math.min(devicePixelRatio, 2));
+      visor.append(render.domElement);
+      const controles = new OrbitControls(camara, render.domElement);
+      controles.enableDamping = true;
+      escena.add(new THREE.HemisphereLight(0xffffff, 0x777788, 2));
+      const luz = new THREE.DirectionalLight(0xffffff, 2);
+      luz.position.set(3, 5, 4);
+      escena.add(luz);
+
+      const modelo = await new FBXLoader().loadAsync(ruta);
+      const texturas = new THREE.TextureLoader();
+      const base = ruta.replace(/\.fbx$/i, "");
+      const mapas = await Promise.all(
+        ["", "_normal", "_roughness", "_metallic"].map(
+          sufijo => texturas.loadAsync(base + sufijo + ".png").catch(() => null)
+        )
+      );
+      const [color, normales, rugosidad, metal] = mapas;
+      if (color) {
+        color.colorSpace = THREE.SRGBColorSpace;
+        const material = new THREE.MeshStandardMaterial({
+          map: color, normalMap: normales, roughnessMap: rugosidad,
+          metalnessMap: metal, metalness: metal ? 1 : 0, roughness: rugosidad ? 1 : 0.7,
+        });
+        modelo.traverse(objeto => {
+          if (objeto.isMesh) objeto.material = material;
+        });
+      }
+
+      const caja = new THREE.Box3().setFromObject(modelo);
+      const centro = caja.getCenter(new THREE.Vector3());
+      const escala = 2 / caja.getSize(new THREE.Vector3()).length();
+      const grupo = new THREE.Group();
+      grupo.add(modelo);
+      grupo.scale.setScalar(escala);
+      grupo.position.copy(centro).multiplyScalar(-escala);
+      escena.add(grupo);
+      camara.position.set(2, 1, 3.5);
+      controles.update();
+      estado.textContent = "Arrastra para girar y usa la rueda para acercar o alejar.";
+
+      new ResizeObserver(() => {
+        const { clientWidth: ancho, clientHeight: alto } = visor;
+        if (!ancho || !alto) return;
+        camara.aspect = ancho / alto;
+        camara.updateProjectionMatrix();
+        render.setSize(ancho, alto, false);
+      }).observe(visor);
+      render.setAnimationLoop(() => {
+        controles.update();
+        render.render(escena, camara);
+      });
+    } catch (error) {
+      console.error(error);
+      estado.textContent = "No se pudo cargar el modelo. Comprueba la conexión y que el navegador admita WebGL.";
+    }
+  </script>
+</body>
+</html>

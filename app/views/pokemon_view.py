@@ -6,6 +6,7 @@ La vista solo habla con los repositorios; no usa SQLAlchemy.
 import flet as ft
 
 from app.components.dialogo_confirmar import confirmar
+from app.modelos_3d import abrir_modelo_3d, obtener_modelo_3d
 from app.repositories import pokemon_repo
 from app.repositories.errores import ErrorDatos
 from app.views.pokemon_form import FormularioPokemon
@@ -77,6 +78,14 @@ class PokemonView(ft.Column):
             data=pokemon,
             on_click=self.pedir_borrado,
         )
+        acciones = [editar, borrar]
+        if obtener_modelo_3d(pokemon.nombre) is not None:
+            acciones.insert(0, ft.IconButton(
+                icon=ft.Icons.VIEW_IN_AR,
+                tooltip="Ver 3D",
+                data=pokemon.nombre,
+                on_click=self.ver_modelo_3d,
+            ))
         return ft.DataRow(cells=[
             ft.DataCell(imagen),
             ft.DataCell(ft.Text(pokemon.nombre)),
@@ -85,7 +94,7 @@ class PokemonView(ft.Column):
             ft.DataCell(ft.Text(str(pokemon.ataque))),
             ft.DataCell(ft.Text(str(pokemon.defensa))),
             ft.DataCell(shiny),
-            ft.DataCell(ft.Row([editar, borrar], spacing=0)),
+            ft.DataCell(ft.Row(acciones, spacing=0)),
         ])
 
     def recargar(self):
@@ -131,6 +140,10 @@ class PokemonView(ft.Column):
             evento: evento del botón «Nuevo Pokémon» (no se usa).
         """
         FormularioPokemon(self.page, self.tras_guardar).abrir()
+
+    def ver_modelo_3d(self, evento):
+        if not abrir_modelo_3d(self.page, evento.control.data):
+            self.avisar("No se encontraron las vistas del modelo.")
 
     def editar(self, evento):
         """Abre el formulario relleno con los datos del Pokémon de esa fila.
