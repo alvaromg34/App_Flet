@@ -14,6 +14,7 @@ class AplicacionPrincipal(ft.Column):
 
     def init(self):
         """Crea las vistas una vez y muestra inicialmente la sección Pokémon."""
+        super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.expand = True
         self.spacing = 0
         self.horizontal_alignment = ft.CrossAxisAlignment.STRETCH
@@ -37,7 +38,7 @@ class AplicacionPrincipal(ft.Column):
                             spacing=2,
                             controls=[
                                 ft.Text("Panel Pokémon", size=24, weight=ft.FontWeight.BOLD),
-                                ft.Text("Bruno y Álvaro · Administración del catálogo"),
+                                ft.Text("Bruno y Álvaro · Administración de Pokémons"),
                             ],
                         ),
                     ],

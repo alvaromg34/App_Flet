@@ -9,6 +9,7 @@ class CatalogosView(ft.Column):
 
     def init(self):
         """Muestra los catálogos que se podrán gestionar en esta sección."""
+        super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.expand = True
         self.scroll = ft.ScrollMode.AUTO
         self.controls = [

@@ -9,6 +9,7 @@ class BarraNavegacion(ft.NavigationRail):
 
     def init(self):
         """Configura los destinos y conserva el manejador on_change recibido."""
+        super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.selected_index = 0
         self.label_type = ft.NavigationRailLabelType.ALL
         self.min_width = 112

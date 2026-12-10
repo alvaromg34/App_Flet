@@ -9,6 +9,7 @@ class UsuariosView(ft.Column):
 
     def init(self):
         """Muestra el espacio reservado para la gestión de usuarios."""
+        super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.expand = True
         self.scroll = ft.ScrollMode.AUTO
         self.controls = [
