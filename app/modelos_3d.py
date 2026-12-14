@@ -11,7 +11,10 @@ CARPETA_MODELOS_3D = Path(__file__).resolve().parents[1] / "modelos3d"
 # Nombre de la especie en el catálogo, en minúsculas.
 # Copia aquí únicamente modelos cuyos permisos permitan su uso y distribución.
 MODELOS_3D = {
+    "charizard": "Charizard/Meshy_AI_Charizard_20261214_texture.fbx",
+    "charmander": "Charmander/Meshy_AI_Charmander_20261214_texture.fbx",
     "pikachu": "Pikachu/Meshy_AI_Pikachu_20261210_texture.fbx",
+    "squirtle": "Squirtle/Meshy_AI_Squirtle_20261214_texture.fbx",
 }
 
 
