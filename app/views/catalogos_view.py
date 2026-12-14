@@ -14,6 +14,15 @@ from app.components.estilo import (
 )
 from app.repositories import catalogo_repo
 from app.repositories.errores import ErrorDatos
+from app.services import seed_service
+
+# Singular y plural de cada contador que devuelve inicializar_datos()
+NOMBRES_CARGA = {
+    "generaciones": ("generación", "generaciones"),
+    "tipos": ("tipo", "tipos"),
+    "movimientos": ("movimiento", "movimientos"),
+    "pokemon": ("Pokémon", "Pokémon"),
+}
 
 # Título del diálogo de alta, con el género correcto de cada catálogo
 TITULO_NUEVO = {"generacion": "Nueva generación", "tipo": "Nuevo tipo", "movimiento": "Nuevo movimiento"}
@@ -203,6 +212,7 @@ class CatalogosView(ft.Column):
                 "Catálogos",
                 "Un elemento solo se puede borrar si ningún Pokémon lo usa.",
                 ft.Icons.CATEGORY,
+                boton_principal("Inicializar datos", ft.Icons.AUTO_FIX_HIGH, self.inicializar),
             ),
             ft.Row(
                 expand=True,
@@ -217,6 +227,24 @@ class CatalogosView(ft.Column):
         for seccion in self.secciones:
             seccion.recargar()
 
+    def inicializar(self, evento):
+        """Carga los datos de ejemplo que falten (botón «Inicializar datos»).
+
+        Llama al servicio del seed, que es idempotente: si se pulsa varias
+        veces, la segunda y siguientes no añaden nada.
+
+        Parámetros:
+            evento: evento del botón (no se usa).
+        """
+        try:
+            creados = seed_service.inicializar_datos()
+            mensaje = resumen_carga(creados)
+        except ErrorDatos as error:
+            mensaje = str(error)
+        self.recargar()
+        self.update()
+        self.page.show_dialog(ft.SnackBar(content=ft.Text(mensaje)))
+
     def tras_cambio(self, seccion, mensaje):
         """Recarga la tabla que ha cambiado, la envía a la ventana y avisa.
 
@@ -227,3 +255,29 @@ class CatalogosView(ft.Column):
         seccion.recargar()
         self.update()  # show_dialog/pop_dialog ya llamaron a update(): no habrá actualización automática
         self.page.show_dialog(ft.SnackBar(content=ft.Text(mensaje)))
+
+
+def resumen_carga(creados):
+    """Convierte los contadores del seed en una frase para el usuario.
+
+    Parámetros:
+        creados: diccionario que devuelve seed_service.inicializar_datos().
+
+    Devuelve:
+        Por ejemplo «Se han añadido 18 tipos y 7 Pokémon.», o un aviso si no
+        se ha añadido nada.
+    """
+    partes = []
+    for clave, cantidad in creados.items():
+        if cantidad:
+            singular, plural = NOMBRES_CARGA[clave]
+            partes.append(f"{cantidad} {singular if cantidad == 1 else plural}")
+    if not partes:
+        return "Los datos de ejemplo ya estaban cargados: no se ha añadido nada."
+    if len(partes) == 1:
+        lista = partes[0]
+    else:
+        lista = ", ".join(partes[:-1]) + " y " + partes[-1]
+    verbo = "Se ha añadido" if sum(creados.values()) == 1 else "Se han añadido"
+    return f"{verbo} {lista}."
+

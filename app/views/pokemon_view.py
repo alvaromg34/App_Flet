@@ -111,7 +111,7 @@ class PokemonView(ft.Column):
         if pokemons:
             self.texto_total.value = f"{len(pokemons)} Pokémon registrados."
         else:
-            self.texto_total.value = "Todavía no hay Pokémon. Ejecuta: python -m scripts.seed"
+            self.texto_total.value = "Todavía no hay Pokémon. Pulsa «Inicializar datos» en Catálogos para cargar los de ejemplo."
 
     def avisar(self, mensaje):
         """Muestra un mensaje breve en la parte inferior de la ventana.

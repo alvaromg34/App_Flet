@@ -35,8 +35,9 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 | 10/12 | 4.3 Crear y editar | Bruno | Formulario + 2 fallos corregidos | 234caa7 |
 | 10/12 | 4.4 Borrar | Bruno | Borrado con confirmación | 234caa7 |
 | 14/12 | 5.1 Catálogos | Bruno | Repositorio + pantalla; nombres únicos sin distinguir mayúsculas ni tildes | 3a9e642 |
-| 14/12 | 5.2 Relaciones en el formulario | Bruno | Tipos, movimientos y evolución en el formulario de Pokémon | (commit) |
-| 14/12 | 5.2b Aspecto visual | Bruno | Cabecera, menú lateral, tarjetas y tabla más cuidados | (commit) |
+| 14/12 | 5.2 Relaciones en el formulario | Bruno | Tipos, movimientos y evolución en el formulario de Pokémon | a2cb2af |
+| 14/12 | 5.2b Aspecto visual | Bruno | Estilo Pokédex, compañero animado, diálogos y textos corregidos | a2cb2af |
+| 14/12 | 5.3 Inicializar datos | Bruno | Botón «Inicializar datos» y seed idempotente con pruebas | (commit) |
 
 ---
 
@@ -198,10 +199,10 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 - **Qué hizo la IA:** `catalogo_repo.py` con crear, actualizar, borrar (no deja borrar lo que está en uso y dice cuántos Pokémon lo usan), `contar_usos` y `listar_con_usos` (una sola consulta con LEFT JOIN + GROUP BY). `catalogos_view.py` con tres tablas (generaciones, tipos y movimientos), cada una con botón «+», editar y borrar con confirmación. `scripts/probar_catalogos.py` con las pruebas.
 - **Fallo que encontré yo probando:** me dejaba crear «psiquico» aunque ya existía «Psíquico», porque el `UNIQUE` de la base de datos compara el texto exacto. La IA añadió `app/repositories/texto.py` con `normalizar()` (ignora mayúsculas, tildes y espacios dobles) y la usan los repositorios de catálogos y de Pokémon. Los dos «Acero» no eran un fallo: uno era un tipo y otro lo creé sin querer en Generaciones, y en catálogos distintos sí se puede repetir el nombre.
 - **Qué hice yo:** ejecuté `python -m scripts.probar_catalogos` y salió todo OK. Probé todo en la ventana y funcionaba bien, pero al crear dos tipos iguales cambiando una mayúscula se duplicaban, y tuvimos que corregirlo. Después del arreglo probé que ya no se duplicaban y funcionaba correctamente.
-- **Cambio a mano:** [PENDIENTE: en `usuarios_view.py`, cambiar «Próximamente» por «Pokeparada siguiente...»]
+- **Cambio a mano (fase 5):** en `usuarios_view.py` cambié el texto «Próximamente» por «Pokeparada Siguiente...» (entró en el commit a2cb2af).
 - **Qué aprendí:** contar los usos de todos los elementos en una consulta (GROUP BY) en vez de una por fila; reutilizar una clase (SeccionCatalogo) para tres catálogos; un `UNIQUE` no evita nombres «casi iguales».
 
-### 5.2 Relaciones en el formulario · 14/12 · Bruno · (commit)
+### 5.2 Relaciones en el formulario · 14/12 · Bruno · a2cb2af
 - **Qué pedí:** prompt 5.2, con los huecos rellenados por mí y corregidos con la IA (yo había puesto `on_change` y era `on_select`):
 
 > En **pokemon_form.py** añade **casillas (Checkbox) para elegir 1 o 2 tipos y al menos 1 movimiento, un Dropdown «evoluciona de» y un campo con el nivel de evolución**, cargados desde **los repositorios (catalogo_repo y pokemon_repo), sin que la vista toque la base de datos** (recuerda **que en Flet 1.0 el Dropdown usa on_select, no on_change**). Explícame **cómo se guarda la relación N:M en las tablas intermedias pokemon_tipo y pokemon_movimiento** y **cómo evitar consultas repetidas al mostrar los tipos en la tabla**.
@@ -212,7 +213,7 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 - **Qué hice yo:** `probar_repo` todo OK. En el formulario probé los movimientos, los tipos y «evoluciona de»: comprobé que aparecen y que funcionan. Si creo uno sin tipos da error, y si tiene más de 255 de defensa también.
 - **Qué aprendí:** las reglas del Pokémon (1 o 2 tipos, al menos un movimiento, nivel de 1 a 100, sin ciclos de evolución) se comprueban y se configuran en `pokemon_repo`, no en la pantalla. Los datos se guardan en la base de datos; los tipos y movimientos, en las tablas intermedias `pokemon_tipo` y `pokemon_movimiento`.
 
-### 5.2b Aspecto visual · 14/12 · Bruno · (commit)
+### 5.2b Aspecto visual · 14/12 · Bruno · a2cb2af
 - **Qué pedí:** que el programa se viera más bonito. Tras ver la primera versión (tarjetas redondeadas), pedí que fuera más rústico, no tan circular y con los menús más tipo Pokémon, como una Pokédex antigua, y un pequeño Pokémon que fuera andando y escalando por la app, como un compañero. Después pedí poder elegir el compañero entre mis Pokémon y que se corrigieran los textos de la app.
 - **Qué hizo la IA:**
   - `app/components/estilo.py`: estilo «Pokédex antigua». Esquinas casi rectas, bordes gruesos oscuros, sombras sin difuminar, fuente pixelada (Press Start 2P, de Google Fonts) para los títulos, y tipos con su color oficial. `aplicar_tema(page)` pone botones, diálogos y casillas cuadrados en toda la app.
@@ -222,8 +223,22 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
   - Selector del compañero más vistoso (también lo pedí yo): un recuadro crema con marco y sombra, con la miniatura animada del compañero actual, la etiqueta «COMPAÑERO» pixelada y un desplegable sin borde donde cada Pokémon sale con su miniatura.
   - Diálogos con el mismo estilo (también lo pedí yo, porque se veían básicos): barra roja con el título pixelado, fondo crema, campos con borde oscuro que se pone rojo al escribir, y botones con borde. Están en `dialogo()`, `estilo_campo()`, `boton_principal()` y `boton_secundario()` de `estilo.py`, y los usan el formulario de Pokémon, el de catálogos y la confirmación de borrado.
   - Corrección de textos: «Pokémons» → «Pokémon» (el plural es invariable, y en español las palabras acabadas en -n no hacen el plural con -s); «Nuevo generación» → «Nueva generación» (concordancia de género); «Definitivamente» sin mayúscula; «nv.» → «nivel»; mensajes de catálogos como «Se ha creado «X».», que vale para masculino y femenino; números pequeños en letra («uno o dos tipos»).
-- **Qué hice yo:** [RELLENAR: abrí la app y comprobé…]
+- **Qué hice yo:** abrí la app y lo vi bien.
 - **Qué aprendí:** juntar el estilo en un solo módulo y en el tema de la página para cambiar el aspecto de todas las pantallas desde un sitio.
+
+### 5.3 Inicializar datos · 14/12 · Bruno · (commit)
+- **Qué pedí:** prompt 5.3, rellenado contestando preguntas de la IA. Acerté el botón (en Catálogos) y qué debía cargar (generaciones, tipos, movimientos y Pokémon). Me equivoqué con el script: dije `probar_catalogos`, que es de pruebas, y el bueno es `seed.py`. No sabía la propiedad (idempotente) ni qué pasaría sin ella, y me lo explicó la IA.
+
+> Crea **el script scripts/seed.py (que llama a inicializar_datos() de seed_service)** y **un botón «Inicializar datos» en la pantalla de Catálogos** que **cargue generaciones, tipos, movimientos y Pokémon de ejemplo**. Debe poder **ejecutarse varias veces sin duplicar datos (idempotente)**. Explícame **qué ocurriría si no fuera idempotente y lo pulsara varias veces**.
+
+- **Qué hizo la IA:**
+  - Botón «Inicializar datos» en la cabecera de Catálogos. Llama a `seed_service.inicializar_datos()` (la vista no toca la base de datos), recarga las tablas y dice lo que ha añadido («Se han añadido 9 generaciones, 18 tipos, 12 movimientos y 7 Pokémon.») o que ya estaba todo cargado.
+  - Fallo encontrado al revisar el seed: buscaba por el nombre exacto, así que si alguien renombraba «Fuego» a «fuego», al pulsar el botón se creaba otro «Fuego» (en SQLite el `UNIQUE` distingue mayúsculas). Ahora usa la misma `normalizar()` que los repositorios. Además, toda la carga va en una sola transacción: si algo falla, no se guarda nada y sale un aviso.
+  - `scripts/probar_seed.py` con 8 comprobaciones: la 1.ª vez crea todo, la 2.ª no crea nada, 3 veces más sin duplicar, relaciones correctas, renombrar «Fuego» no duplica, y borrar a Squirtle hace que se cree solo él.
+  - El aviso de la tabla de Pokémon vacía ahora dice que se pulse «Inicializar datos» (antes mandaba ejecutar un comando).
+- **Qué ocurriría si no fuera idempotente:** cada pulsación volvería a meter los datos. En una tabla sin restricciones habría 7, 14, 21… Pokémon repetidos. En nuestra base de datos los nombres son `UNIQUE`, así que en vez de duplicar daría un error (IntegrityError) y no se guardaría nada.
+- **Qué hice yo:** pulsé «Inicializar datos» y salió «Los datos de ejemplo ya estaban cargados: no se ha añadido nada.» (ya tenía los datos de antes), así que no se cambió nada.
+- **Qué aprendí:** la idempotencia es esencial para que repetir una operación (pulsar dos veces, volver a ejecutar un script) no cause problemas de duplicados ni errores: el resultado es el mismo la hagas una vez o muchas.
 
 ---
 
@@ -254,6 +269,11 @@ Respuestas corregidas, para estudiar. Las de las fases 0 a 4 las respondió Brun
 - *¿Cómo se refresca la tabla tras crear, editar o borrar?* `recargar()` vuelve a pedir los datos al repositorio y `self.update()` los envía. Es imprescindible porque `show_dialog`/`pop_dialog` ya llamaron a `update()` y no hay actualización automática.
 - *¿Qué pasa si dos Pokémon tienen el mismo nombre?* El repositorio lo comprueba antes de guardar y lanza `ErrorDatos`. El formulario lo muestra en rojo sin cerrarse. La base de datos tiene `UNIQUE` como red de seguridad.
 - *¿Error de validación o error de base de datos?* El de validación lo detecta la pantalla antes de guardar (campo vacío, número fuera de rango). El de base de datos lo detecta el repositorio al guardar (nombre repetido, FK inexistente).
+
+**Fase 5** (no las sabía: me las explicó la IA el 14/12; pendiente responderlas yo sin mirar)
+- *¿Qué ocurre si borro una generación que tiene Pokémon?* No se deja: sale «No se puede borrar «Generación I»: 7 Pokémon lo usan.». Hay dos barreras: el repositorio cuenta los usos antes de borrar (para dar un mensaje claro) y la base de datos tiene la FK con `ON DELETE RESTRICT` (con `PRAGMA foreign_keys=ON` en SQLite). CASCADE borraría los Pokémon (peligroso) y SET NULL no vale porque la generación es obligatoria. Con tipos y movimientos en uso pasa lo mismo.
+- *¿Cómo se guarda y cómo se muestra la relación?* Pokémon–tipo es N:M, así que va en la tabla intermedia `pokemon_tipo` (pokemon_id, tipo_id), con una fila por cada tipo. Se guarda en el repositorio con `pokemon.tipos = [...]`, y SQLAlchemy inserta o borra las filas. Se muestra cargando los tipos con `selectinload`, que hace una sola consulta para todos los Pokémon y no una por fila; la vista solo lee `pokemon.tipos`. La generación es 1:N (FK `generacion_id` en `pokemon`).
+- *¿Cómo consigue el script no duplicar datos?* Es idempotente: antes de crear cada registro lo busca por su nombre (con `normalizar()`) y solo crea lo que falta. Todo va en una sola transacción y, como última barrera, los nombres son `UNIQUE`.
 
 ---
 
