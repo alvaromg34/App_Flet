@@ -6,8 +6,8 @@
 - Objetivo: CRUD de Pokémon con búsqueda y login, con base de datos y ORM
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
-- Fase actual: Fase 5 - Catálogos, relaciones y datos iniciales (por empezar). Fases 0-4 cerradas; la parte personal de Álvaro de la fase 3 sigue pendiente
-- Última actualización: 2026-12-10
+- Fase actual: Fase 5 cerrada el 2026-12-14 (rama fase-5-catalogos, unida a main). Siguiente: Fase 6 - Búsqueda y filtros. La parte personal de Álvaro de la fase 3 sigue pendiente
+- Última actualización: 2026-12-14
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
 - Python: 3.14.10 (Mac de Bruno, verificado el 2026-12-10) / 3.14.6 (Windows de Álvaro, verificado el 2026-12-03)
@@ -42,29 +42,34 @@ App_Flet/
 │   ├── config.py      # lee el .env
 │   ├── database.py    # engine, PRAGMA FK, SessionLocal, Base, crear_tablas()
 │   ├── models.py      # Usuario, Generacion, Tipo, Movimiento, Pokemon + 2 tablas intermedias
-│   ├── principal.py   # AplicacionPrincipal: cabecera, barra y contenedor de sección
+│   ├── principal.py   # AplicacionPrincipal: cabecera Pokédex, selector de compañero, barra y «pantalla» de sección
 │   ├── repositories/
 │   │   ├── __init__.py
-│   │   ├── catalogo_repo.py # listar("generacion" | "tipo" | "movimiento")
+│   │   ├── catalogo_repo.py # listar, listar_con_usos (1 consulta con GROUP BY), contar_usos, crear, actualizar, borrar
 │   │   ├── errores.py       # ErrorDatos: errores de BD con mensaje para el usuario
-│   │   └── pokemon_repo.py  # listar, obtener, crear, actualizar, borrar
+│   │   ├── pokemon_repo.py  # listar, obtener, crear, actualizar (con tipos, movimientos y evolución), borrar
+│   │   └── texto.py         # normalizar(): compara nombres sin mayúsculas, tildes ni espacios dobles
 │   ├── services/
 │   │   ├── __init__.py
-│   │   └── seed_service.py  # inicializar_datos(): catálogos y Pokémon de ejemplo, sin duplicar
+│   │   └── seed_service.py  # inicializar_datos(): catálogos y Pokémon de ejemplo, idempotente (una transacción)
 │   ├── components/
 │   │   ├── __init__.py
 │   │   ├── barra_navegacion.py  # BarraNavegacion hereda de NavigationRail
-│   │   └── dialogo_confirmar.py # confirmar(page, titulo, mensaje, al_confirmar): diálogo reutilizable
+│   │   ├── companero.py         # Companero: Pokémon animado en page.overlay que pasea y trepa
+│   │   ├── dialogo_confirmar.py # confirmar(page, titulo, mensaje, al_confirmar): diálogo reutilizable
+│   │   └── estilo.py            # estilo «Pokédex antigua»: aplicar_tema, tarjeta, dialogo, chip_tipo, botones...
 │   └── views/
 │       ├── __init__.py
 │       ├── pokemon_view.py     # PokemonView: DataTable, botón Nuevo, editar y borrar por fila
-│       ├── pokemon_form.py     # FormularioPokemon: AlertDialog de alta y edición con validación
-│       ├── catalogos_view.py   # CatalogosView, sección vacía
-│       └── usuarios_view.py    # UsuariosView, sección vacía
+│       ├── pokemon_form.py     # FormularioPokemon: alta y edición con tipos (Checkbox), movimientos y evolución (Dropdown on_select)
+│       ├── catalogos_view.py   # CatalogosView: 3 paneles (SeccionCatalogo) + botón «Inicializar datos»
+│       └── usuarios_view.py    # UsuariosView, sección provisional («Pokeparada Siguiente...»)
 ├── scripts/
 │   ├── comprobar_conexion.py  # conexión y FK activas
 │   ├── probar_orm.py          # pruebas del ORM sobre prueba_orm.db
-│   ├── probar_repo.py         # pruebas del repositorio de Pokémon sobre prueba_repo.db
+│   ├── probar_repo.py         # pruebas del repositorio de Pokémon (19 comprobaciones, incluidas reglas de tipos y evolución)
+│   ├── probar_catalogos.py    # pruebas del repositorio de catálogos (20 comprobaciones)
+│   ├── probar_seed.py         # pruebas de idempotencia del seed (8 comprobaciones)
 │   └── seed.py                # carga los datos iniciales en pokemon.db (idempotente)
 ├── docs/
 │   ├── fase2_salida_probar_orm.txt  # salida real de probar_orm.py (evidencia fase 2)
@@ -73,7 +78,7 @@ App_Flet/
 │   ├── modelo_datos.md         # E/R, relacional y diagramas (Pokémon)
 │   └── requisitos.md           # requisitos funcionales (fase 1.1)
 ├── main.py            # configuración de ventana, añade AplicacionPrincipal y ft.run
-├── (pokemon.db, prueba_orm.db)  # bases de datos locales, no se suben
+├── (pokemon.db y prueba_*.db)  # bases de datos locales, no se suben
 └── requirements.txt   # versiones fijadas
 ```
 
@@ -129,6 +134,18 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - 2026-12-10 seed_service.py adelantado al paso 2 (generaciones, 18 tipos, 12 movimientos y 7 Pokémon de ejemplo) - hacía falta tener datos para ver el listado; es idempotente (busca por nombre antes de crear) y lo usará el botón «Inicializar datos» de la fase 5.
 - 2026-12-10 main.py llama a crear_tablas() al arrancar - con una base de datos nueva las vistas no fallan al consultar.
 - 2026-12-10 Borrado con diálogo de confirmación reutilizable (components/dialogo_confirmar.py, modal) y SnackBar con el resultado; si el Pokémon ya no existe, se avisa sin romper la app.
+- 2026-12-14 Fase 5 en la rama fase-5-catalogos; se une a main cuando todo funcione (cuaderno, Anexo C sección 10).
+- 2026-12-14 Nombres únicos sin distinguir mayúsculas, tildes ni espacios (texto.normalizar) en catálogos, Pokémon y seed - el UNIQUE de la BD compara el texto exacto y dejaba «Psíquico» y «psiquico». Se compara en Python porque las tablas son pequeñas; mejora pendiente (fase 8 o 9): columna nombre_clave normalizada con UNIQUE, para que lo garantice la BD sin traer todos los nombres.
+- 2026-12-14 El mismo nombre sí puede repetirse en catálogos distintos (tipo «Acero» y generación «Acero») - son tablas distintas.
+- 2026-12-14 Tipos y movimientos con Checkbox (varios); evolución con Dropdown + on_select que activa el nivel. Reglas en pokemon_repo: 1-2 tipos, mín. 1 movimiento, nivel 1-100 solo con preevolución, no evolucionar de sí mismo ni ciclos.
+- 2026-12-14 Nivel de evolución opcional aunque haya preevolución - hay evoluciones por piedra o intercambio (modelo de la fase 2).
+- 2026-12-14 Botón «Inicializar datos» en Catálogos: llama a seed_service (la vista no toca la BD) y resume lo añadido; todo el seed en una transacción.
+- 2026-12-14 Estilo «Pokédex antigua» centralizado en components/estilo.py y en el tema de la página (aplicar_tema) - todas las pantallas iguales y se cambia desde un sitio. Fuente Press Start 2P (Google Fonts, OFL) por URL; sin internet se usa la normal.
+- 2026-12-14 Compañero animado en page.overlay (no descoloca las pantallas); se elige en la cabecera entre los Pokémon con imagen; sprite animado de PokeAPI por número de Pokédex (gen. I-V), si no la imagen normal.
+- 2026-12-14 Catálogos en una sola pantalla con 3 tablas (SeccionCatalogo, clase normal reutilizada 3 veces) - mismo patrón que Pokémon: Nuevo, editar y borrar con confirmación.
+- 2026-12-14 La columna «Pokémon» de los catálogos sale de listar_con_usos: una sola consulta LEFT JOIN + GROUP BY, no un COUNT por fila (trampa del cuaderno).
+- 2026-12-14 Borrar un catálogo en uso: el repositorio cuenta antes los usos y da un mensaje claro («3 Pokémon lo usan»); el RESTRICT de la BD queda como red de seguridad.
+- 2026-12-14 Al cambiar de sección se llama a recargar() de la vista - lo cambiado en una sección (renombrar un tipo) se ve en la otra.
 - 2026-12-10 Tras guardar se llama a self.update() en la vista - la actualización automática de Flet 1.0 se omite si en el evento ya se llamó a update() (page.show_dialog/pop_dialog lo hacen), y la tabla no se refrescaba (comprobado en flet/messaging/session.py).
 - 2026-12-10 config.py convierte la ruta relativa de SQLite en absoluta desde la raíz del proyecto - «flet run» arranca la app con la carpeta de trabajo en .flet/storage/data y creaba allí otra pokemon.db vacía (comprobado en flet_cli/commands/run.py).
 - 2026-12-10 Un solo formulario (FormularioPokemon) para crear y editar: si recibe un Pokémon lo edita, si no crea uno - evita duplicar código. Es una clase normal que construye un AlertDialog (no un @ft.control), porque guarda objetos del modelo que no deben enviarse a la ventana.
@@ -186,14 +203,14 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - Sin anotaciones de tipo (`: str`, `-> None`), excepto `Mapped[...]` en los modelos
 
 ## 8. Estado actual
-- Hecho: fases 0 a 4 cerradas. Fase 4: pokemon_repo y catalogo_repo (listar), listado con DataTable, formulario de alta/edición con validación, borrado con confirmación, seed idempotente (scripts/seed.py) y README mínimo.
-- Funciona (comprobado el 2026-12-10 con ventana y con scripts): navegación entre las 3 secciones; CRUD completo de Pokémon desde la interfaz; errores mostrados sin romper la app; probar_orm.py, probar_repo.py (8 OK) y seed sin duplicar.
-- Corregido en la revisión: barra lateral (super().init() en los componentes), ruta de pokemon.db con flet run (config.py), refresco de la tabla tras guardar (update()), borrado de catálogos en uso con la lista cargada (viewonly=True).
-- Limitaciones conocidas (se resuelven en la fase 5): el formulario todavía no permite elegir tipos, movimientos ni evolución, así que un Pokémon creado desde la app queda sin tipos ni movimientos (incumple temporalmente «1-2 tipos» y «al menos 1 movimiento»). La sección Catálogos sigue vacía.
+- Hecho: fases 0 a 5 cerradas. Fase 5: CRUD de generaciones, tipos y movimientos; formulario de Pokémon con tipos, movimientos y evolución; botón «Inicializar datos» idempotente; estilo visual Pokédex y compañero animado.
+- Funciona (comprobado el 2026-12-14): probar_repo (19 OK), probar_catalogos (20 OK), probar_seed (8 OK); en la ventana, CRUD de Pokémon y catálogos, duplicados bloqueados, borrado de catálogos en uso bloqueado e «Inicializar datos» sin duplicar.
+- Limitaciones conocidas: sin búsqueda, filtros ni paginación (fase 6); la sección Usuarios es provisional (fase 7); la comprobación de nombres repetidos trae los nombres a Python (ver decisión del 2026-12-14).
+- Pendiente de Bruno: responder sin mirar las preguntas de «Antes de seguir» de la fase 5 (están explicadas en la bitácora).
 - Pendiente de Álvaro (fase 3): cambio a mano propio, respuestas sin consultar y contrastar su prompt 3.1 con el cuaderno.
 
 ## 9. Siguiente tarea
-- Después: Fase 5 - Catálogos (CRUD de generación, tipo y movimiento con el mismo patrón), Dropdown/selección de tipos (1-2) y movimientos (mín. 1) y evolución en el formulario de Pokémon, y botón «Inicializar datos» que llama a seed_service.inicializar_datos(). Trabajar en una rama (Anexo C, sección 10).
+- Fase 6 - Búsqueda y filtros (rama fase-6-busqueda): búsqueda por nombre parcial sin distinguir mayúsculas, filtros combinables por generación, tipo y shiny, ordenación por nombre/ataque/defensa, paginación de 10 y contador de resultados. Todo resuelto en la base de datos (where, ilike, order_by, limit/offset, func.count) dentro de pokemon_repo, nunca filtrando en Python ni concatenando texto en el SQL.
 
 ## 10. Código de referencia
 (Pega solo los archivos necesarios para la tarea, completos)

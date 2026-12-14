@@ -2,12 +2,19 @@
 
 Es idempotente: se puede ejecutar todas las veces que se quiera sin duplicar
 nada, porque antes de crear cada registro comprueba si ya existe por su nombre.
+La comparación no distingue mayúsculas ni tildes (igual que los repositorios):
+si alguien renombró «Fuego» a «fuego», no se crea otro «Fuego».
+
+Lo usan el script scripts/seed.py y el botón «Inicializar datos» de Catálogos.
 """
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 
 from app.database import SessionLocal, crear_tablas
 from app.models import Generacion, Movimiento, Pokemon, Tipo
+from app.repositories.errores import ErrorDatos
+from app.repositories.texto import normalizar
 
 GENERACIONES = [f"Generación {n}" for n in ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"]]
 
@@ -40,12 +47,19 @@ POKEMON = [
 def _buscar(session, modelo, nombre):
     """Devuelve el objeto de `modelo` con ese nombre, o None si no existe.
 
+    No distingue mayúsculas, tildes ni espacios dobles (ver normalizar).
+    Las tablas son pequeñas, así que se comparan en Python.
+
     Parámetros:
         session: sesión abierta.
         modelo: clase del modelo (Generacion, Tipo, Movimiento o Pokemon).
-        nombre: nombre exacto.
+        nombre: nombre que se busca.
     """
-    return session.scalar(select(modelo).where(modelo.nombre == nombre))
+    buscado = normalizar(nombre)
+    for objeto in session.scalars(select(modelo)):
+        if normalizar(objeto.nombre) == buscado:
+            return objeto
+    return None
 
 
 def _obtener_o_crear(session, modelo, nombre):
@@ -67,42 +81,61 @@ def _obtener_o_crear(session, modelo, nombre):
     return objeto, True
 
 
+def _cargar(session, creados):
+    """Añade a la sesión los catálogos y Pokémon que falten y los va contando.
+
+    Parámetros:
+        session: sesión abierta (el commit lo hace quien llama).
+        creados: diccionario de contadores que se va rellenando.
+    """
+    for modelo, nombres, clave in [
+        (Generacion, GENERACIONES, "generaciones"),
+        (Tipo, TIPOS, "tipos"),
+        (Movimiento, MOVIMIENTOS, "movimientos"),
+    ]:
+        for nombre in nombres:
+            if _obtener_o_crear(session, modelo, nombre)[1]:
+                creados[clave] += 1
+    session.flush()  # para que los catálogos nuevos se encuentren en las búsquedas siguientes
+
+    for nombre, numero, gen, tipos, movs, ataque, defensa, shiny, preevolucion, nivel in POKEMON:
+        if _buscar(session, Pokemon, nombre) is not None:
+            continue
+        session.add(Pokemon(
+            nombre=nombre,
+            imagen_url=SPRITE.format(numero),
+            ataque=ataque,
+            defensa=defensa,
+            shiny=shiny,
+            generacion=_buscar(session, Generacion, gen),
+            tipos=[_buscar(session, Tipo, t) for t in tipos],
+            movimientos=[_buscar(session, Movimiento, m) for m in movs],
+            evoluciona_de=_buscar(session, Pokemon, preevolucion) if preevolucion else None,
+            nivel_evolucion=nivel,
+        ))
+        session.flush()  # así la siguiente evolución ya encuentra a su preevolución
+        creados["pokemon"] += 1
+
+
 def inicializar_datos():
     """Crea las tablas y carga los catálogos y los Pokémon de ejemplo que falten.
+
+    Todo va en una sola transacción: o se carga todo lo que falta o nada.
 
     Devuelve:
         Diccionario con cuántos registros de cada tipo se han creado
         (todo a 0 si ya estaban cargados).
+
+    Lanza:
+        ErrorDatos si la base de datos rechaza los datos (no se guarda nada).
     """
     crear_tablas()
     creados = {"generaciones": 0, "tipos": 0, "movimientos": 0, "pokemon": 0}
     with SessionLocal() as session:
-        for modelo, nombres, clave in [
-            (Generacion, GENERACIONES, "generaciones"),
-            (Tipo, TIPOS, "tipos"),
-            (Movimiento, MOVIMIENTOS, "movimientos"),
-        ]:
-            for nombre in nombres:
-                if _obtener_o_crear(session, modelo, nombre)[1]:
-                    creados[clave] += 1
-        session.flush()  # para que los catálogos nuevos se encuentren en las búsquedas siguientes
-
-        for nombre, numero, gen, tipos, movs, ataque, defensa, shiny, preevolucion, nivel in POKEMON:
-            if _buscar(session, Pokemon, nombre) is not None:
-                continue
-            session.add(Pokemon(
-                nombre=nombre,
-                imagen_url=SPRITE.format(numero),
-                ataque=ataque,
-                defensa=defensa,
-                shiny=shiny,
-                generacion=_buscar(session, Generacion, gen),
-                tipos=[_buscar(session, Tipo, t) for t in tipos],
-                movimientos=[_buscar(session, Movimiento, m) for m in movs],
-                evoluciona_de=_buscar(session, Pokemon, preevolucion) if preevolucion else None,
-                nivel_evolucion=nivel,
-            ))
-            session.flush()  # así la siguiente evolución ya encuentra a su preevolución
-            creados["pokemon"] += 1
-        session.commit()
+        try:
+            _cargar(session, creados)
+            session.commit()
+        except IntegrityError:
+            session.rollback()
+            raise ErrorDatos("No se han podido cargar los datos iniciales: la base de datos los ha rechazado.")
     return creados

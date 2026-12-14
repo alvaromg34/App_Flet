@@ -6,6 +6,7 @@ La vista solo habla con los repositorios; no usa SQLAlchemy.
 import flet as ft
 
 from app.components.dialogo_confirmar import confirmar
+from app.components.estilo import RADIO, boton_principal, cabecera_seccion, chip_tipo, estilo_tabla, tarjeta
 from app.modelos_3d import abrir_modelo_3d, obtener_modelo_3d
 from app.repositories import pokemon_repo
 from app.repositories.errores import ErrorDatos
@@ -21,12 +22,12 @@ class PokemonView(ft.Column):
         super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.expand = True
         self.scroll = ft.ScrollMode.AUTO
-        self.texto_total = ft.Text()
+        self.texto_total = ft.Text(color=ft.Colors.ON_SURFACE_VARIANT)
         self.tabla = ft.DataTable(
-            column_spacing=24,  # columnas más juntas para que quepa «Acciones»
+            column_spacing=28,
             columns=[
-                ft.DataColumn(label=ft.Text("Imagen")),
-                ft.DataColumn(label=ft.Text("Nombre")),
+                ft.DataColumn(label=ft.Text("")),
+                ft.DataColumn(label=ft.Text("Pokémon")),
                 ft.DataColumn(label=ft.Text("Generación")),
                 ft.DataColumn(label=ft.Text("Tipos")),
                 ft.DataColumn(label=ft.Text("Ataque"), numeric=True),
@@ -36,16 +37,12 @@ class PokemonView(ft.Column):
             ],
             rows=[],
         )
+        estilo_tabla(self.tabla)
+        boton_nuevo = boton_principal("Nuevo Pokémon", ft.Icons.ADD, self.nuevo)
+        self.spacing = 20
         self.controls = [
-            ft.Row(
-                alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                controls=[
-                    ft.Text("Pokémon", size=28, weight=ft.FontWeight.BOLD),
-                    ft.Button(content="Nuevo Pokémon", icon=ft.Icons.ADD, on_click=self.nuevo),
-                ],
-            ),
-            self.texto_total,
-            self.tabla,
+            cabecera_seccion("Pokémon", "Las especies registradas en la Pokédex.", ft.Icons.CATCHING_POKEMON, boton_nuevo),
+            tarjeta(ft.Column([self.texto_total, ft.Row([self.tabla], scroll=ft.ScrollMode.AUTO)], spacing=8)),
         ]
         self.recargar()
 
@@ -58,17 +55,32 @@ class PokemonView(ft.Column):
         Devuelve:
             Un ft.DataRow con una celda por columna.
         """
+        sin_imagen = ft.Icon(ft.Icons.CATCHING_POKEMON, color=ft.Colors.OUTLINE_VARIANT)
         if pokemon.imagen_url:
-            imagen = ft.Image(
-                src=pokemon.imagen_url,
-                width=40,
-                height=40,
-                error_content=ft.Icon(ft.Icons.IMAGE_NOT_SUPPORTED_OUTLINED),
-            )
+            imagen = ft.Image(src=pokemon.imagen_url, width=44, height=44, error_content=sin_imagen)
         else:
-            imagen = ft.Icon(ft.Icons.IMAGE_NOT_SUPPORTED_OUTLINED)
-        tipos = " / ".join(t.nombre for t in pokemon.tipos) or "—"
-        shiny = ft.Icon(ft.Icons.STAR, color=ft.Colors.AMBER) if pokemon.shiny else ft.Text("")
+            imagen = sin_imagen
+        # Recuadro detrás del sprite, como la casilla de la Pokédex
+        imagen = ft.Container(
+            content=imagen,
+            width=52,
+            height=52,
+            bgcolor="#EDE6D2",
+            border=ft.Border.all(1.5, ft.Colors.BLACK_26),
+            border_radius=RADIO,
+            alignment=ft.Alignment.CENTER,
+        )
+        nombre = ft.Column(spacing=0, controls=[ft.Text(pokemon.nombre, weight=ft.FontWeight.BOLD)])
+        if pokemon.evoluciona_de is not None:
+            texto = f"Evoluciona de {pokemon.evoluciona_de.nombre}"
+            if pokemon.nivel_evolucion is not None:
+                texto += f" (nivel {pokemon.nivel_evolucion})"
+            nombre.controls.append(ft.Text(texto, size=12, color=ft.Colors.ON_SURFACE_VARIANT))
+        if pokemon.tipos:
+            tipos = ft.Row([chip_tipo(t.nombre) for t in pokemon.tipos], spacing=6)
+        else:
+            tipos = ft.Text("Sin tipo", italic=True, color=ft.Colors.ON_SURFACE_VARIANT)
+        shiny = ft.Icon(ft.Icons.AUTO_AWESOME, color=ft.Colors.AMBER, tooltip="Shiny") if pokemon.shiny else ft.Text("")
         # data guarda el Pokémon en el botón para saber cuál se ha pulsado
         editar = ft.IconButton(icon=ft.Icons.EDIT_OUTLINED, tooltip="Editar", data=pokemon, on_click=self.editar)
         borrar = ft.IconButton(
@@ -88,9 +100,9 @@ class PokemonView(ft.Column):
             ))
         return ft.DataRow(cells=[
             ft.DataCell(imagen),
-            ft.DataCell(ft.Text(pokemon.nombre)),
+            ft.DataCell(nombre),
             ft.DataCell(ft.Text(pokemon.generacion.nombre)),
-            ft.DataCell(ft.Text(tipos)),
+            ft.DataCell(tipos),
             ft.DataCell(ft.Text(str(pokemon.ataque))),
             ft.DataCell(ft.Text(str(pokemon.defensa))),
             ft.DataCell(shiny),
@@ -108,7 +120,7 @@ class PokemonView(ft.Column):
         if pokemons:
             self.texto_total.value = f"{len(pokemons)} Pokémon registrados."
         else:
-            self.texto_total.value = "Todavía no hay Pokémon. Ejecuta: python -m scripts.seed"
+            self.texto_total.value = "Todavía no hay Pokémon. Pulsa «Inicializar datos» en Catálogos para cargar los de ejemplo."
 
     def avisar(self, mensaje):
         """Muestra un mensaje breve en la parte inferior de la ventana.
@@ -162,7 +174,7 @@ class PokemonView(ft.Column):
         pokemon = evento.control.data
         confirmar(
             self.page,
-            "Borrar Pokémon Definitivamente",
+            "Borrar Pokémon definitivamente",
             f"¿Seguro que quieres borrar a «{pokemon.nombre}»? Esta acción no se puede deshacer.",
             lambda: self.borrar(pokemon),
         )
