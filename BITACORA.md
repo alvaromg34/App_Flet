@@ -34,8 +34,9 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 | 10/12 | 4.2 Listado | Bruno | DataTable + datos iniciales (seed) | 89f741b |
 | 10/12 | 4.3 Crear y editar | Bruno | Formulario + 2 fallos corregidos | 234caa7 |
 | 10/12 | 4.4 Borrar | Bruno | Borrado con confirmación | 234caa7 |
-| 14/12 | 5.1 Repositorio de catálogos | Bruno | crear, editar, borrar y contar usos | (commit) |
-| 14/12 | 5.2 Pantalla de catálogos | Bruno | 3 tablas con alta, edición y borrado | (commit) |
+| 14/12 | 5.1 Catálogos | Bruno | Repositorio + pantalla; nombres únicos sin distinguir mayúsculas ni tildes | 3a9e642 |
+| 14/12 | 5.2 Relaciones en el formulario | Bruno | Tipos, movimientos y evolución en el formulario de Pokémon | (commit) |
+| 14/12 | 5.2b Aspecto visual | Bruno | Cabecera, menú lateral, tarjetas y tabla más cuidados | (commit) |
 
 ---
 
@@ -190,17 +191,39 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 
 ## Fase 5 · Catálogos, relaciones y datos iniciales (rama `fase-5-catalogos`)
 
-### 5.1 Repositorio de catálogos · 14/12 · Bruno · (commit)
-- **Qué pedí:** empezar la fase 5. Prompt 5.1: [RELLENAR: «Añade [qué operaciones] de [qué catálogos] siguiendo [qué patrón ya existente]. Dame [formato].»]
-- **Qué hizo la IA:** `catalogo_repo.py` con crear, actualizar, borrar (no deja borrar lo que está en uso y dice cuántos Pokémon lo usan), `contar_usos` y `listar_con_usos` (una sola consulta con LEFT JOIN + GROUP BY). `scripts/probar_catalogos.py` con 15 comprobaciones.
-- **Qué hice yo:** [RELLENAR: ejecuté python -m scripts.probar_catalogos y…]
-- **Qué aprendí:** contar los usos de todos los elementos en una consulta (GROUP BY) en vez de una consulta por fila.
+### 5.1 Catálogos · 14/12 · Bruno · 3a9e642
+- **Qué pedí:** el CRUD de los catálogos. Prompt 5.1:
 
-### 5.2 Pantalla de catálogos · 14/12 · Bruno · (commit)
-- **Qué pedí:** la pantalla de catálogos con el mismo patrón que la de Pokémon.
-- **Qué hizo la IA:** `catalogos_view.py` con tres tablas (generaciones, tipos y movimientos), cada una con botón «+», editar y borrar con confirmación; mensajes con SnackBar. Al cambiar de sección se recargan los datos.
-- **Qué hice yo:** [RELLENAR: lo que probé con ventana y mi cambio a mano]
-- **Qué aprendí:** reutilizar la misma clase (SeccionCatalogo) para tres catálogos distintos.
+> Añade Create, Read, Update y Delete del catálogo Pokémon siguiendo lo que ya tenemos en la vista de Pokémon. Dámelo en un .py.
+- **Qué hizo la IA:** `catalogo_repo.py` con crear, actualizar, borrar (no deja borrar lo que está en uso y dice cuántos Pokémon lo usan), `contar_usos` y `listar_con_usos` (una sola consulta con LEFT JOIN + GROUP BY). `catalogos_view.py` con tres tablas (generaciones, tipos y movimientos), cada una con botón «+», editar y borrar con confirmación. `scripts/probar_catalogos.py` con las pruebas.
+- **Fallo que encontré yo probando:** me dejaba crear «psiquico» aunque ya existía «Psíquico», porque el `UNIQUE` de la base de datos compara el texto exacto. La IA añadió `app/repositories/texto.py` con `normalizar()` (ignora mayúsculas, tildes y espacios dobles) y la usan los repositorios de catálogos y de Pokémon. Los dos «Acero» no eran un fallo: uno era un tipo y otro lo creé sin querer en Generaciones, y en catálogos distintos sí se puede repetir el nombre.
+- **Qué hice yo:** ejecuté `python -m scripts.probar_catalogos` y salió todo OK. Probé todo en la ventana y funcionaba bien, pero al crear dos tipos iguales cambiando una mayúscula se duplicaban, y tuvimos que corregirlo. Después del arreglo probé que ya no se duplicaban y funcionaba correctamente.
+- **Cambio a mano:** [PENDIENTE: en `usuarios_view.py`, cambiar «Próximamente» por «Pokeparada siguiente...»]
+- **Qué aprendí:** contar los usos de todos los elementos en una consulta (GROUP BY) en vez de una por fila; reutilizar una clase (SeccionCatalogo) para tres catálogos; un `UNIQUE` no evita nombres «casi iguales».
+
+### 5.2 Relaciones en el formulario · 14/12 · Bruno · (commit)
+- **Qué pedí:** prompt 5.2, con los huecos rellenados por mí y corregidos con la IA (yo había puesto `on_change` y era `on_select`):
+
+> En **pokemon_form.py** añade **casillas (Checkbox) para elegir 1 o 2 tipos y al menos 1 movimiento, un Dropdown «evoluciona de» y un campo con el nivel de evolución**, cargados desde **los repositorios (catalogo_repo y pokemon_repo), sin que la vista toque la base de datos** (recuerda **que en Flet 1.0 el Dropdown usa on_select, no on_change**). Explícame **cómo se guarda la relación N:M en las tablas intermedias pokemon_tipo y pokemon_movimiento** y **cómo evitar consultas repetidas al mostrar los tipos en la tabla**.
+
+- **Qué hizo la IA:** en `pokemon_repo.py`, `crear` y `actualizar` reciben `tipos_ids`, `movimientos_ids`, `evoluciona_de_id` y `nivel_evolucion`, y comprueban las reglas: 1–2 tipos, al menos 1 movimiento, no evolucionar de sí mismo, sin ciclos, y nivel 1–100 solo si hay preevolución. En `pokemon_form.py`, casillas para tipos y movimientos y un Dropdown de evolución con `on_select`, que activa el campo de nivel. Amplió `scripts/probar_repo.py` con las reglas nuevas.
+- **Cómo se guarda la relación:** al asignar `pokemon.tipos = [lista de Tipo]`, SQLAlchemy escribe en `pokemon_tipo` una fila (pokemon_id, tipo_id) por cada tipo, y borra las que sobran al editar. La evolución es una FK a la misma tabla (`evoluciona_de_id`).
+- **Cómo se evitan consultas repetidas:** `selectinload` en el repositorio carga los tipos de TODOS los Pokémon en una sola consulta extra (`... WHERE pokemon_id IN (...)`), no una por fila.
+- **Qué hice yo:** `probar_repo` todo OK. En el formulario probé los movimientos, los tipos y «evoluciona de»: comprobé que aparecen y que funcionan. Si creo uno sin tipos da error, y si tiene más de 255 de defensa también.
+- **Qué aprendí:** las reglas del Pokémon (1 o 2 tipos, al menos un movimiento, nivel de 1 a 100, sin ciclos de evolución) se comprueban y se configuran en `pokemon_repo`, no en la pantalla. Los datos se guardan en la base de datos; los tipos y movimientos, en las tablas intermedias `pokemon_tipo` y `pokemon_movimiento`.
+
+### 5.2b Aspecto visual · 14/12 · Bruno · (commit)
+- **Qué pedí:** que el programa se viera más bonito. Tras ver la primera versión (tarjetas redondeadas), pedí que fuera más rústico, no tan circular y con los menús más tipo Pokémon, como una Pokédex antigua, y un pequeño Pokémon que fuera andando y escalando por la app, como un compañero. Después pedí poder elegir el compañero entre mis Pokémon y que se corrigieran los textos de la app.
+- **Qué hizo la IA:**
+  - `app/components/estilo.py`: estilo «Pokédex antigua». Esquinas casi rectas, bordes gruesos oscuros, sombras sin difuminar, fuente pixelada (Press Start 2P, de Google Fonts) para los títulos, y tipos con su color oficial. `aplicar_tema(page)` pone botones, diálogos y casillas cuadrados en toda la app.
+  - Cabecera roja con la lente azul y las tres luces de la Pokédex. Menú lateral sobre el cuerpo rojo, con la sección elegida como una tecla crema. Las secciones se ven dentro de una «pantalla» crema con marco.
+  - En Catálogos, cada catálogo va en su panel, con el título y el «+» siempre visibles.
+  - `app/components/companero.py`: un Pikachu animado (sprite de PokeAPI) en `page.overlay`. Camina por abajo, trepa por el borde derecho, baja y vuelve; al hacerle clic saluda. Se mueve con `animate_position` y `animate_rotation`, y un bucle asíncrono (`page.run_task`). En la cabecera hay un desplegable «Compañero» (con `on_select`) para elegir cualquiera de los Pokémon con imagen. El sprite animado se obtiene del número de Pokédex de su imagen (solo existe hasta la generación V; si no hay, se usa la imagen normal).
+  - Selector del compañero más vistoso (también lo pedí yo): un recuadro crema con marco y sombra, con la miniatura animada del compañero actual, la etiqueta «COMPAÑERO» pixelada y un desplegable sin borde donde cada Pokémon sale con su miniatura.
+  - Diálogos con el mismo estilo (también lo pedí yo, porque se veían básicos): barra roja con el título pixelado, fondo crema, campos con borde oscuro que se pone rojo al escribir, y botones con borde. Están en `dialogo()`, `estilo_campo()`, `boton_principal()` y `boton_secundario()` de `estilo.py`, y los usan el formulario de Pokémon, el de catálogos y la confirmación de borrado.
+  - Corrección de textos: «Pokémons» → «Pokémon» (el plural es invariable, y en español las palabras acabadas en -n no hacen el plural con -s); «Nuevo generación» → «Nueva generación» (concordancia de género); «Definitivamente» sin mayúscula; «nv.» → «nivel»; mensajes de catálogos como «Se ha creado «X».», que vale para masculino y femenino; números pequeños en letra («uno o dos tipos»).
+- **Qué hice yo:** [RELLENAR: abrí la app y comprobé…]
+- **Qué aprendí:** juntar el estilo en un solo módulo y en el tema de la página para cambiar el aspecto de todas las pantallas desde un sitio.
 
 ---
 

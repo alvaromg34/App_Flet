@@ -8,19 +8,27 @@ con catalogo_repo; no usa SQLAlchemy.
 import flet as ft
 
 from app.components.dialogo_confirmar import confirmar
+from app.components.estilo import (
+    GRIS_CARBON, RADIO, ROJO_POKEDEX, boton_principal, boton_secundario, cabecera_seccion, chip_tipo, dialogo,
+    estilo_campo, estilo_tabla, tarjeta, texto_pixel,
+)
 from app.repositories import catalogo_repo
 from app.repositories.errores import ErrorDatos
+
+# Título del diálogo de alta, con el género correcto de cada catálogo
+TITULO_NUEVO = {"generacion": "Nueva generación", "tipo": "Nuevo tipo", "movimiento": "Nuevo movimiento"}
 
 
 class SeccionCatalogo:
     """Tabla y diálogos de un catálogo concreto. Se usa una vez por catálogo."""
 
-    def __init__(self, catalogo, titulo, vista):
-        """Construye la tabla del catálogo y la carga.
+    def __init__(self, catalogo, titulo, icono, vista):
+        """Construye la tarjeta del catálogo (cabecera fija + tabla con scroll) y la carga.
 
         Parámetros:
             catalogo: "generacion", "tipo" o "movimiento".
             titulo: texto de la cabecera (p. ej. «Tipos»).
+            icono: icono de ft.Icons para la cabecera.
             vista: la CatalogosView que la contiene (para abrir diálogos y avisar).
         """
         self.catalogo = catalogo
@@ -34,18 +42,42 @@ class SeccionCatalogo:
             ],
             rows=[],
         )
-        self.control = ft.Column(
-            expand=True,
+        estilo_tabla(self.tabla)
+        self.texto_cantidad = ft.Text(size=12, weight=ft.FontWeight.BOLD, color=ft.Colors.WHITE)
+        # La cabecera queda fija y solo la tabla hace scroll: así siempre se ve
+        # en qué catálogo está cada botón «+».
+        cabecera = ft.Row(
+            vertical_alignment=ft.CrossAxisAlignment.CENTER,
             controls=[
-                ft.Row(
-                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN,
-                    controls=[
-                        ft.Text(titulo, size=20, weight=ft.FontWeight.BOLD),
-                        ft.IconButton(icon=ft.Icons.ADD, tooltip=f"Nuevo en {titulo}", on_click=self.nuevo),
-                    ],
+                ft.Icon(icono, color=ROJO_POKEDEX),
+                texto_pixel(titulo.upper(), size=11),
+                ft.Container(
+                    content=self.texto_cantidad,
+                    bgcolor=GRIS_CARBON,
+                    border_radius=RADIO,
+                    padding=ft.Padding.symmetric(horizontal=8, vertical=2),
                 ),
-                self.tabla,
+                ft.Container(expand=True),
+                ft.IconButton(
+                    icon=ft.Icons.ADD,
+                    icon_color=ft.Colors.WHITE,
+                    bgcolor=ROJO_POKEDEX,
+                    tooltip=f"Añadir a {titulo}",
+                    on_click=self.nuevo,
+                ),
             ],
+        )
+        self.control = tarjeta(
+            expand=True,
+            padding=16,
+            contenido=ft.Column(
+                expand=True,
+                spacing=8,
+                controls=[
+                    cabecera,
+                    ft.Column([self.tabla], expand=True, scroll=ft.ScrollMode.AUTO),
+                ],
+            ),
         )
         self.recargar()
 
@@ -53,9 +85,13 @@ class SeccionCatalogo:
         """Pide al repositorio los elementos con su número de usos y rehace las filas."""
         filas = []
         for elemento, usos in catalogo_repo.listar_con_usos(self.catalogo):
+            # Los tipos se ven con su color; el resto, como texto normal
+            nombre = chip_tipo(elemento.nombre) if self.catalogo == "tipo" else ft.Text(elemento.nombre)
+            en_uso = ft.Text(str(usos), weight=ft.FontWeight.BOLD if usos else None,
+                             color=None if usos else ft.Colors.ON_SURFACE_VARIANT)
             filas.append(ft.DataRow(cells=[
-                ft.DataCell(ft.Text(elemento.nombre)),
-                ft.DataCell(ft.Text(str(usos))),
+                ft.DataCell(nombre),
+                ft.DataCell(en_uso),
                 ft.DataCell(ft.Row(spacing=0, controls=[
                     ft.IconButton(icon=ft.Icons.EDIT_OUTLINED, tooltip="Editar", data=elemento, on_click=self.editar),
                     ft.IconButton(icon=ft.Icons.DELETE_OUTLINED, icon_color=ft.Colors.ERROR, tooltip="Borrar",
@@ -63,6 +99,7 @@ class SeccionCatalogo:
                 ])),
             ]))
         self.tabla.rows = filas
+        self.texto_cantidad.value = str(len(filas))
 
     def _abrir_dialogo(self, elemento=None):
         """Abre el diálogo de alta (elemento=None) o de edición de un elemento.
@@ -71,7 +108,7 @@ class SeccionCatalogo:
             elemento: el elemento que se edita, o None para crear uno nuevo.
         """
         page = self.vista.page
-        campo = ft.TextField(label="Nombre", value=elemento.nombre if elemento else "", autofocus=True)
+        campo = estilo_campo(ft.TextField(label="Nombre", value=elemento.nombre if elemento else "", autofocus=True))
 
         def guardar(evento):
             """Guarda con el repositorio; si falla, muestra el error en el campo.
@@ -82,10 +119,10 @@ class SeccionCatalogo:
             try:
                 if elemento is None:
                     guardado = catalogo_repo.crear(self.catalogo, campo.value)
-                    mensaje = f"«{guardado.nombre}» creado."
+                    mensaje = f"Se ha creado «{guardado.nombre}»."
                 else:
                     guardado = catalogo_repo.actualizar(self.catalogo, elemento.id, campo.value)
-                    mensaje = f"«{guardado.nombre}» actualizado."
+                    mensaje = f"Se ha actualizado «{guardado.nombre}»."
             except ErrorDatos as error:
                 campo.error = str(error)
                 return
@@ -100,13 +137,14 @@ class SeccionCatalogo:
             """
             page.pop_dialog()
 
-        page.show_dialog(ft.AlertDialog(
-            modal=True,
-            title=ft.Text("Editar" if elemento else "Nuevo"),
-            content=ft.Column(tight=True, width=320, controls=[campo]),
-            actions=[
-                ft.TextButton(content="Cancelar", on_click=cancelar),
-                ft.Button(content="Guardar", icon=ft.Icons.SAVE, on_click=guardar),
+        titulo = f"Editar {catalogo_repo.NOMBRES[self.catalogo]}" if elemento else TITULO_NUEVO[self.catalogo]
+        page.show_dialog(dialogo(
+            titulo,
+            ft.Icons.EDIT if elemento else ft.Icons.ADD_BOX,
+            ft.Column(tight=True, width=340, controls=[campo]),
+            [
+                boton_secundario("Cancelar", cancelar),
+                boton_principal("Guardar", ft.Icons.SAVE, guardar),
             ],
         ))
 
@@ -138,7 +176,7 @@ class SeccionCatalogo:
             """Borra con el repositorio y avisa del resultado (o de que está en uso)."""
             try:
                 nombre = catalogo_repo.borrar(self.catalogo, elemento.id)
-                mensaje = f"«{nombre}» borrado."
+                mensaje = f"Se ha borrado «{nombre}»."
             except ErrorDatos as error:
                 mensaje = str(error)
             self.vista.tras_cambio(self, mensaje)
@@ -154,17 +192,22 @@ class CatalogosView(ft.Column):
         """Crea las tres secciones de catálogo."""
         super().init()  # imprescindible: el init() del control padre prepara su comportamiento (p. ej. que expand funcione)
         self.expand = True
-        self.scroll = ft.ScrollMode.AUTO
+        self.spacing = 20
         self.secciones = [
-            SeccionCatalogo("generacion", "Generaciones", self),
-            SeccionCatalogo("tipo", "Tipos", self),
-            SeccionCatalogo("movimiento", "Movimientos", self),
+            SeccionCatalogo("generacion", "Generaciones", ft.Icons.HISTORY_EDU, self),
+            SeccionCatalogo("tipo", "Tipos", ft.Icons.LOCAL_FIRE_DEPARTMENT, self),
+            SeccionCatalogo("movimiento", "Movimientos", ft.Icons.BOLT, self),
         ]
         self.controls = [
-            ft.Text("Catálogos", size=28, weight=ft.FontWeight.BOLD),
-            ft.Text("Un elemento solo se puede borrar si ningún Pokémon lo usa."),
+            cabecera_seccion(
+                "Catálogos",
+                "Un elemento solo se puede borrar si ningún Pokémon lo usa.",
+                ft.Icons.CATEGORY,
+            ),
             ft.Row(
-                vertical_alignment=ft.CrossAxisAlignment.START,
+                expand=True,
+                spacing=16,
+                vertical_alignment=ft.CrossAxisAlignment.STRETCH,
                 controls=[s.control for s in self.secciones],
             ),
         ]

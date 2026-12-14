@@ -2,6 +2,8 @@
 
 import flet as ft
 
+from app.components.estilo import boton_principal, boton_secundario, dialogo
+
 
 def confirmar(page, titulo, mensaje, al_confirmar, texto_boton="Borrar"):
     """Muestra un diálogo con Cancelar / Confirmar y ejecuta una acción solo si se confirma.
@@ -31,19 +33,12 @@ def confirmar(page, titulo, mensaje, al_confirmar, texto_boton="Borrar"):
         page.pop_dialog()
         al_confirmar()
 
-    dialogo = ft.AlertDialog(
-        modal=True,  # obliga a elegir: no se cierra pulsando fuera
-        title=ft.Text(titulo),
-        content=ft.Text(mensaje),
-        actions=[
-            ft.TextButton(content="Cancelar", on_click=cancelar),
-            ft.Button(
-                content=texto_boton,
-                icon=ft.Icons.DELETE_OUTLINED,
-                color=ft.Colors.ON_ERROR,
-                bgcolor=ft.Colors.ERROR,
-                on_click=aceptar,
-            ),
+    page.show_dialog(dialogo(
+        titulo,
+        ft.Icons.WARNING_AMBER,
+        ft.Text(mensaje, width=380),
+        [
+            boton_secundario("Cancelar", cancelar),
+            boton_principal(texto_boton, ft.Icons.DELETE_OUTLINED, aceptar),
         ],
-    )
-    page.show_dialog(dialogo)
+    ))
