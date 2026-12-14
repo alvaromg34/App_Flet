@@ -6,8 +6,8 @@
 - Objetivo: CRUD de Pokémon con búsqueda y login, con base de datos y ORM
 - Equipo: proyecto en pareja, Bruno (noneabouttalk) y Álvaro (alvaromg34)
 - Repositorio: https://github.com/alvaromg34/App_Flet (público)
-- Fase actual: Fase 5 - Catálogos, relaciones y datos iniciales (por empezar). Fases 0-4 cerradas; la parte personal de Álvaro de la fase 3 sigue pendiente
-- Última actualización: 2026-12-10
+- Fase actual: Fase 5 - Catálogos, relaciones y datos iniciales (rama fase-5-catalogos; pasos 1 y 2 hechos: repositorio y pantalla de catálogos). Fases 0-4 cerradas; la parte personal de Álvaro de la fase 3 sigue pendiente
+- Última actualización: 2026-12-14
 
 ## 2. Versiones (OBLIGATORIO RESPETAR)
 - Python: 3.14.10 (Mac de Bruno, verificado el 2026-12-10) / 3.14.6 (Windows de Álvaro, verificado el 2026-12-03)
@@ -45,7 +45,7 @@ App_Flet/
 │   ├── principal.py   # AplicacionPrincipal: cabecera, barra y contenedor de sección
 │   ├── repositories/
 │   │   ├── __init__.py
-│   │   ├── catalogo_repo.py # listar("generacion" | "tipo" | "movimiento")
+│   │   ├── catalogo_repo.py # listar, listar_con_usos (1 consulta con GROUP BY), contar_usos, crear, actualizar, borrar
 │   │   ├── errores.py       # ErrorDatos: errores de BD con mensaje para el usuario
 │   │   └── pokemon_repo.py  # listar, obtener, crear, actualizar, borrar
 │   ├── services/
@@ -59,12 +59,13 @@ App_Flet/
 │       ├── __init__.py
 │       ├── pokemon_view.py     # PokemonView: DataTable, botón Nuevo, editar y borrar por fila
 │       ├── pokemon_form.py     # FormularioPokemon: AlertDialog de alta y edición con validación
-│       ├── catalogos_view.py   # CatalogosView, sección vacía
+│       ├── catalogos_view.py   # CatalogosView: 3 tablas (SeccionCatalogo) con alta, edición y borrado
 │       └── usuarios_view.py    # UsuariosView, sección vacía
 ├── scripts/
 │   ├── comprobar_conexion.py  # conexión y FK activas
 │   ├── probar_orm.py          # pruebas del ORM sobre prueba_orm.db
 │   ├── probar_repo.py         # pruebas del repositorio de Pokémon sobre prueba_repo.db
+│   ├── probar_catalogos.py    # pruebas del repositorio de catálogos (15 comprobaciones)
 │   └── seed.py                # carga los datos iniciales en pokemon.db (idempotente)
 ├── docs/
 │   ├── fase2_salida_probar_orm.txt  # salida real de probar_orm.py (evidencia fase 2)
@@ -129,6 +130,11 @@ Reglas: nombres únicos; generacion_id obligatorio; no se borra un catálogo en 
 - 2026-12-10 seed_service.py adelantado al paso 2 (generaciones, 18 tipos, 12 movimientos y 7 Pokémon de ejemplo) - hacía falta tener datos para ver el listado; es idempotente (busca por nombre antes de crear) y lo usará el botón «Inicializar datos» de la fase 5.
 - 2026-12-10 main.py llama a crear_tablas() al arrancar - con una base de datos nueva las vistas no fallan al consultar.
 - 2026-12-10 Borrado con diálogo de confirmación reutilizable (components/dialogo_confirmar.py, modal) y SnackBar con el resultado; si el Pokémon ya no existe, se avisa sin romper la app.
+- 2026-12-14 Fase 5 en la rama fase-5-catalogos; se une a main cuando todo funcione (cuaderno, Anexo C sección 10).
+- 2026-12-14 Catálogos en una sola pantalla con 3 tablas (SeccionCatalogo, clase normal reutilizada 3 veces) - mismo patrón que Pokémon: Nuevo, editar y borrar con confirmación.
+- 2026-12-14 La columna «Pokémon» de los catálogos sale de listar_con_usos: una sola consulta LEFT JOIN + GROUP BY, no un COUNT por fila (trampa del cuaderno).
+- 2026-12-14 Borrar un catálogo en uso: el repositorio cuenta antes los usos y da un mensaje claro («3 Pokémon lo usan»); el RESTRICT de la BD queda como red de seguridad.
+- 2026-12-14 Al cambiar de sección se llama a recargar() de la vista - lo cambiado en una sección (renombrar un tipo) se ve en la otra.
 - 2026-12-10 Tras guardar se llama a self.update() en la vista - la actualización automática de Flet 1.0 se omite si en el evento ya se llamó a update() (page.show_dialog/pop_dialog lo hacen), y la tabla no se refrescaba (comprobado en flet/messaging/session.py).
 - 2026-12-10 config.py convierte la ruta relativa de SQLite en absoluta desde la raíz del proyecto - «flet run» arranca la app con la carpeta de trabajo en .flet/storage/data y creaba allí otra pokemon.db vacía (comprobado en flet_cli/commands/run.py).
 - 2026-12-10 Un solo formulario (FormularioPokemon) para crear y editar: si recibe un Pokémon lo edita, si no crea uno - evita duplicar código. Es una clase normal que construye un AlertDialog (no un @ft.control), porque guarda objetos del modelo que no deben enviarse a la ventana.

@@ -34,6 +34,8 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 | 10/12 | 4.2 Listado | Bruno | DataTable + datos iniciales (seed) | 89f741b |
 | 10/12 | 4.3 Crear y editar | Bruno | Formulario + 2 fallos corregidos | 234caa7 |
 | 10/12 | 4.4 Borrar | Bruno | Borrado con confirmación | 234caa7 |
+| 14/12 | 5.1 Repositorio de catálogos | Bruno | crear, editar, borrar y contar usos | (commit) |
+| 14/12 | 5.2 Pantalla de catálogos | Bruno | 3 tablas con alta, edición y borrado | (commit) |
 
 ---
 
@@ -183,6 +185,22 @@ al final, las [preguntas de los cuadernos](#preguntas-de-los-cuadernos) (para es
 - **Qué hizo la IA:** `components/dialogo_confirmar.py` (`confirmar()`, modal y reutilizable), el botón de borrar por fila, el SnackBar con el resultado y columnas más juntas.
 - **Qué hice yo:** cambio a mano en los textos del borrado («Borrar Pokémon Definitivamente» y «El Pokémon … ha sido borrado.»). Borré a Raichu con la ventana y comprobé la confirmación, mi texto, la tabla actualizada y el aviso.
 - **Qué aprendí:** borrar siempre con confirmación. Al borrar un Pokémon, sus evoluciones quedan sin preevolución (SET NULL).
+
+---
+
+## Fase 5 · Catálogos, relaciones y datos iniciales (rama `fase-5-catalogos`)
+
+### 5.1 Repositorio de catálogos · 14/12 · Bruno · (commit)
+- **Qué pedí:** empezar la fase 5. Prompt 5.1: [RELLENAR: «Añade [qué operaciones] de [qué catálogos] siguiendo [qué patrón ya existente]. Dame [formato].»]
+- **Qué hizo la IA:** `catalogo_repo.py` con crear, actualizar, borrar (no deja borrar lo que está en uso y dice cuántos Pokémon lo usan), `contar_usos` y `listar_con_usos` (una sola consulta con LEFT JOIN + GROUP BY). `scripts/probar_catalogos.py` con 15 comprobaciones.
+- **Qué hice yo:** [RELLENAR: ejecuté python -m scripts.probar_catalogos y…]
+- **Qué aprendí:** contar los usos de todos los elementos en una consulta (GROUP BY) en vez de una consulta por fila.
+
+### 5.2 Pantalla de catálogos · 14/12 · Bruno · (commit)
+- **Qué pedí:** la pantalla de catálogos con el mismo patrón que la de Pokémon.
+- **Qué hizo la IA:** `catalogos_view.py` con tres tablas (generaciones, tipos y movimientos), cada una con botón «+», editar y borrar con confirmación; mensajes con SnackBar. Al cambiar de sección se recargan los datos.
+- **Qué hice yo:** [RELLENAR: lo que probé con ventana y mi cambio a mano]
+- **Qué aprendí:** reutilizar la misma clase (SeccionCatalogo) para tres catálogos distintos.
 
 ---
 

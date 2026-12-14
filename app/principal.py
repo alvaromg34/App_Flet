@@ -65,5 +65,10 @@ class AplicacionPrincipal(ft.Column):
         indice = evento.control.selected_index
         if indice is None:
             return
-        self.area_contenido.content = self.vistas[indice]
+        vista = self.vistas[indice]
+        # Al entrar en una sección se recargan sus datos: lo que se cambió en
+        # otra sección (p. ej. renombrar un tipo) se ve al momento.
+        if hasattr(vista, "recargar"):
+            vista.recargar()
+        self.area_contenido.content = vista
         self.area_contenido.update()

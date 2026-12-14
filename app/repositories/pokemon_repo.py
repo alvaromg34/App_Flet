@@ -13,6 +13,7 @@ from sqlalchemy.orm import selectinload
 from app.database import SessionLocal
 from app.models import Pokemon
 from app.repositories.errores import ErrorDatos
+from app.repositories.texto import normalizar
 
 
 def _consulta_completa():
@@ -36,12 +37,13 @@ def _comprobar_nombre_libre(session, nombre, excluir_id=None):
         session: sesión abierta.
         nombre: nombre que se quiere guardar.
         excluir_id: id del Pokémon que se está editando (puede conservar su nombre).
+
+    No distingue mayúsculas, tildes ni espacios dobles («pikachu» = «Pikachu»).
     """
-    consulta = select(Pokemon.id).where(Pokemon.nombre == nombre)
-    if excluir_id is not None:
-        consulta = consulta.where(Pokemon.id != excluir_id)
-    if session.scalar(consulta) is not None:
-        raise ErrorDatos(f"Ya existe un Pokémon llamado «{nombre}».")
+    buscado = normalizar(nombre)
+    for pokemon_id, existente in session.execute(select(Pokemon.id, Pokemon.nombre)):
+        if pokemon_id != excluir_id and normalizar(existente) == buscado:
+            raise ErrorDatos(f"Ya existe un Pokémon llamado «{existente}».")
 
 
 def listar():
